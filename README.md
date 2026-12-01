@@ -6,6 +6,7 @@
 
 | 从哪里开始 | 内容 |
 |---|---|
+| [出血邻域细血管多尺度研究 A–D 结题](docs/research/ABCD.md) | 为什么选择 1.5×、收益从何而来、能迁移到哪里，以及两个训练模型的收益与代价 |
 | [小组进度 STATUS.md](STATUS.md) | 当前结论、已完成工作、下一步和暂停项 |
 | [课堂汇报与讲稿（2026-09-12）](outputs/课堂汇报_20260912/README.md) | 糖网病病灶引导方向，12 页课堂汇报与配套讲稿 |
 | [任务列表](https://github.com/Yileina-Monv/retinal-vessel-study/issues) | 领取任务、讨论阻塞、验收与关闭 |
