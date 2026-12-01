@@ -1,0 +1,9 @@
+domain,arm,frozen_d1_gain,budget_d1_gain,far_within_1pp,dice_within_1pp,passed
+idrid,native_constant,False,True,True,True,False
+maples,native_constant,True,False,True,True,False
+idrid,native_spatial,False,True,True,True,False
+maples,native_spatial,True,False,True,True,False
+idrid,fine_constant,False,True,True,True,False
+maples,fine_constant,False,False,True,True,False
+idrid,fine_spatial,False,True,True,True,False
+maples,fine_spatial,False,False,True,True,False
