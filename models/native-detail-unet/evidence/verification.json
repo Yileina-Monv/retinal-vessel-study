@@ -1,0 +1,103 @@
+{
+  "package_sha256": "736e9e3b8fb97473f01fea88d03171ce445352379a0181b789070dff7e64fb07",
+  "runs": [
+    {
+      "file": "fold1\\base_360_61206.json",
+      "weight_sha256": "becc02c99ab824caece698273cc1b4cb0eb7ca273c72903b127723392b856dc9",
+      "source_sha256": "7e667f1417ee44bf4fbc8b7a9a1dadf3c68e6aeed68ce120c25238ca0d4dd7c4",
+      "params": 7763041,
+      "threshold": 0.6171875
+    },
+    {
+      "file": "fold1\\detail_360_61206.json",
+      "weight_sha256": "de06747cfcf18680e5ea98daf0de2be174f08fa34f7e47c580503625b78f9069",
+      "source_sha256": "d5f90d2ac835c71982feff8a16316aff96c74bc31e95e240d03042ddb29a17af",
+      "params": 7762081,
+      "threshold": 0.625
+    },
+    {
+      "file": "fold1\\base_360_61207.json",
+      "weight_sha256": "87f5ff2e7695e6ef0cbda7ee4daff5e810237e2f5ecc6b5c9f7369d5402e6c01",
+      "source_sha256": "7e667f1417ee44bf4fbc8b7a9a1dadf3c68e6aeed68ce120c25238ca0d4dd7c4",
+      "params": 7763041,
+      "threshold": 0.640625
+    },
+    {
+      "file": "fold1\\detail_360_61207.json",
+      "weight_sha256": "f8d25ded8478f5453d71abf2c650cc0fc1c8b062c55b326573f8da3c7c64b27a",
+      "source_sha256": "d5f90d2ac835c71982feff8a16316aff96c74bc31e95e240d03042ddb29a17af",
+      "params": 7762081,
+      "threshold": 0.671875
+    },
+    {
+      "file": "fold1\\base_360_61208.json",
+      "weight_sha256": "5322235231a3d6918965d203757b18536d6699efc007dbd6050d6f1850ba17d6",
+      "source_sha256": "7e667f1417ee44bf4fbc8b7a9a1dadf3c68e6aeed68ce120c25238ca0d4dd7c4",
+      "params": 7763041,
+      "threshold": 0.6640625
+    },
+    {
+      "file": "fold1\\detail_360_61208.json",
+      "weight_sha256": "0e1e378e6f57da8147f08fce3ceec5e70d70d12dabf838fca74948b590201950",
+      "source_sha256": "d5f90d2ac835c71982feff8a16316aff96c74bc31e95e240d03042ddb29a17af",
+      "params": 7762081,
+      "threshold": 0.6953125
+    },
+    {
+      "file": "fold2\\base_360_61206.json",
+      "weight_sha256": "5fee70be467306f359850e79f33e1f6cc4de665a3a92af48b0a46c505c54cea6",
+      "source_sha256": "7bacb55792a1618aa29dcfb97ee742168c94c6898b2dfafdaacc681be8ebf965",
+      "params": 7763041,
+      "threshold": 0.4765625
+    },
+    {
+      "file": "fold2\\detail_360_61206.json",
+      "weight_sha256": "c2e4d37eee644e71074df4e4c1460c4829654d1c8d217bdee995a7cab8a46c67",
+      "source_sha256": "2bddb3b5bd8326c33948a2244a0ff6c1699e98c964bece6bdba4006a644e40cd",
+      "params": 7762081,
+      "threshold": 0.3984375
+    },
+    {
+      "file": "fold2\\base_360_61207.json",
+      "weight_sha256": "4139375f94b41df7ea7afc29534ca7df816684fdf458c96709d99c8412c964e1",
+      "source_sha256": "7bacb55792a1618aa29dcfb97ee742168c94c6898b2dfafdaacc681be8ebf965",
+      "params": 7763041,
+      "threshold": 0.5
+    },
+    {
+      "file": "fold2\\detail_360_61207.json",
+      "weight_sha256": "32327f5da50521fdb55a8c4ae46c94b203b5a6118743c283fb5f73a0fe9722b9",
+      "source_sha256": "2bddb3b5bd8326c33948a2244a0ff6c1699e98c964bece6bdba4006a644e40cd",
+      "params": 7762081,
+      "threshold": 0.3828125
+    },
+    {
+      "file": "fold2\\base_360_61208.json",
+      "weight_sha256": "741106780bd10db5dc68ff09664f1f3372b1d23f4639c6ee4adb3c5b207f0713",
+      "source_sha256": "7bacb55792a1618aa29dcfb97ee742168c94c6898b2dfafdaacc681be8ebf965",
+      "params": 7763041,
+      "threshold": 0.5390625
+    },
+    {
+      "file": "fold2\\detail_360_61208.json",
+      "weight_sha256": "59259c7895e279f0036f3e3946e267d416502bcc0a59a91ce40bdded945cb627",
+      "source_sha256": "2bddb3b5bd8326c33948a2244a0ff6c1699e98c964bece6bdba4006a644e40cd",
+      "params": 7762081,
+      "threshold": 0.40625
+    }
+  ],
+  "code": {
+    "balanced.py": "0991f972da972e22407f9fa975fa78740f6d6db2f3c83f54f4dcc69496a0254d",
+    "context_model.py": "ff8ff961be042a42a66907dd9ddb1bee5760da8bf2e31c2c805c5ad31d348f28",
+    "network.py": "f0def9b6952e698eb41f25293c6d747f9293bcd1835dec8436933936627123ca",
+    "infer.py": "930e61a04ca705fd68f73ad194fa74da764696a45777e1637a3695047d2289bd",
+    "replay.py": "680ac3f98338d53bf9717e150a0b00a81f35d8ccb891e9caf72359abe582908d",
+    "fives.py": "912bd94ae7d3f1c9ef75172f281a89140e4448d3a89194fa19af6484e49316de",
+    "assess_balanced.py": "7e80dba64f39c57b13f5e97ded7e95dd839500b9163bd4bd9dec9efb4225c849"
+  },
+  "r1_checks": "1f0ace717ab0c40bb6f26e89287c64a756c65f3f2a740edbe76579ff6d1f2655",
+  "source_images": 118,
+  "hrf_images": 45,
+  "budget_rows": 920,
+  "timings": 460
+}

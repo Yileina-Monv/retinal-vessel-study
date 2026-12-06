@@ -1,0 +1,14 @@
+[
+  {
+    "model": "UNet",
+    "parameters": 7763041,
+    "tile": 512,
+    "convolution_MACs": 48284827648
+  },
+  {
+    "model": "NativeDetailUNet",
+    "parameters": 7762081,
+    "tile": 512,
+    "convolution_MACs": 163175202816
+  }
+]
