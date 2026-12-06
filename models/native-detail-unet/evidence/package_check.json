@@ -1,0 +1,10 @@
+{
+  "image": "20051116_44615_0400_PP",
+  "mask_shape": [
+    193,
+    257
+  ],
+  "positive_pixels": 3014,
+  "test": "unpacked standalone CLI on CPU, asymmetric image smaller than window",
+  "weights_sha256": "de06747cfcf18680e5ea98daf0de2be174f08fa34f7e47c580503625b78f9069"
+}
