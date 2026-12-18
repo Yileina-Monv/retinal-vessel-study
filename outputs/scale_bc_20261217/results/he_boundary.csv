@@ -1,0 +1,7 @@
+tag,domain,series,unit,metric,images,mean,lo,hi
+both,IDRiD,all,gray,half,74,0.181442,0.092123,0.272775
+both,IDRiD,all,gray,fill,74,2.507994,2.337179,2.685896
+both,IDRiD,all,gray,taper,74,-0.061843,-0.10973,-0.02445
+both,MAPLES,all,gray,half,59,0.428859,0.273005,0.596979
+both,MAPLES,all,gray,fill,59,2.164867,1.819877,2.545271
+both,MAPLES,all,gray,taper,59,0.084289,-0.001937,0.196213
