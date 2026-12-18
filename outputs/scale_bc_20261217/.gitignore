@@ -1,0 +1,15 @@
+# Inputs and all local replay artifacts, including any image-derived previews.
+/.work/
+/远漏细段实验_20261123/
+/retinal-vessel-study/
+/replay/data/
+/replay/results/
+/replay/figures/
+/replay/paired/
+/replay/output/
+*.pending
+/data/
+/paired/
+/output/
+*.7z
+*.tar
