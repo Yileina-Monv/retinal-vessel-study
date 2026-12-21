@@ -12,7 +12,11 @@ def pack(output):
         entries[name]=data
     with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_STORED) as z:
         for name,b in sorted(entries.items()):
-            z.writestr(zipfile.ZipInfo(name,(2026,12,21,0,0,0)),b)
+            entry=zipfile.ZipInfo(name,(2026,12,21,0,0,0))
+            # Freeze the host-dependent header to match the original Windows archive on Linux too.
+            entry.create_system=0
+            entry.external_attr=0o600 << 16
+            z.writestr(entry,b)
     with zipfile.ZipFile(output) as z:
         assert set(entries)==set(z.namelist()) and all(z.read(k)==b for k,b in entries.items())
     return hashlib.sha256(output.read_bytes()).hexdigest()

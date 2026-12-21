@@ -36,5 +36,14 @@
 ~~~bash
 python -B -X utf8 BC20/test_checkpoint21.py
 python -B -X utf8 BC20/test_route21.py
+python -B -X utf8 BC20/test_handoff21.py
 python -B -X utf8 BC20/pack_colab21.py BC20-L4-code.zip
+~~~
+
+`test_handoff21.py` 在临时目录中模拟三次启动。第一次在第 4 张写入期间中断，第二次从云盘记录恢复，第三次检查完整阶段能否跳过全部计算。测试刻意改变历史分数，以便检测跨设备混用。该测试使用合成记录，无法替代真实 L4 评估。
+
+已经将完整私有交接目录复制到另一台电脑时，可选用 Python 3.11 及以上版本和 NumPy 核对原始文件。该命令只读取私有目录，按最初的清单校验 17 个文件、7 个输入分卷、25 个基线包和 72 张断点，并检查代码与笔记本是否匹配。另两项为清单本身和换机说明。可保留一份未执行的原始笔记本供复核，运行后 Colab 可能会将输出写入工作副本。仅用云端笔记本时无需下载这些文件。
+
+~~~bash
+python -B -X utf8 BC20/verify_handoff21.py "<私有交接目录>"
 ~~~
