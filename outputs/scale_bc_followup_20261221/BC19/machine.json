@@ -1,0 +1,18 @@
+{
+  "gpu": "NVIDIA L4",
+  "utc_start": "2026-12-19T09:51:32.941537+00:00",
+  "python": "3.13.18",
+  "cuda": "13.0",
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "cv2": "4.14.0",
+    "scipy": "1.16.3",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "skimage": "0.25.2",
+    "PIL": "13.0.0"
+  },
+  "allocation": "NVIDIA L4, 23034 MiB, 580.82.07",
+  "pr26": "eb5d91efeb36bed8b55372d8a0d4ddf570fd04b1",
+  "source_sha256": "c24d0601573d9780ce4e3e010a68f8b4366743614d11aae7451013d7b42a998e"
+}

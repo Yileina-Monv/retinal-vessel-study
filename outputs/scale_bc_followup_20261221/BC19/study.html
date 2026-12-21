@@ -1,0 +1,1395 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>哪些放大收益能复现，哪些内部变化能解释失分？</title><style>
+*{box-sizing:border-box}body{background:#f2f5f5;color:#193743;margin:0;font-family:"Microsoft Yahei","PingFang SC",system-ui,sans-serif;line-height:1.88;font-size:16px}
+main{margin:36px auto 56px;max-width:1100px;padding:0 52px 46px;background:#fff;box-shadow:0 8px 32px #1433440a}
+header{margin:0 -52px;padding:40px 52px 32px;background:#133e50;color:white}
+header p{font-size:14px;color:#c0d9de;margin:0}.kicker{color:#89d8c6;font-size:13px;letter-spacing:.16em}
+nav{border-bottom:1px solid #cddde2;margin-bottom:32px;display:flex;flex-wrap:wrap;gap:10px 30px;padding:16px 0}
+a{color:#126554;text-decoration-thickness:1px;text-underline-offset:4px}nav a{font-weight:600;text-decoration:none;font-size:15px}a:hover{text-decoration:underline}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.46;margin:.38em 0}h2{margin:46px 0 18px;padding-top:21px;border-top:2px solid #1e786e;font-size:25px;line-height:1.5}
+h3{color:#145e63;margin:32px 0 12px;font-size:20px;line-height:1.5}p,li{max-width:940px}strong{font-weight:700;color:#0e4d65}
+li{margin:10px 0}ul{padding-left:1.5em}p{margin:13px 0}figure{border:1px solid #c6d9df;padding:18px 20px;background:#f8fbfc;margin:24px 0}
+figure h4{margin:0 0 10px;font-size:18px}figcaption{color:#496672;font-size:14px}.plot,.matrix{max-width:100%;overflow:auto}
+svg{width:100%;min-width:710px;font-variant-numeric:tabular-nums}.matrix{margin:17px 0;border-bottom:1px solid #c3d6db}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:9px 11px;border-bottom:1px solid #e3ebed}tr:nth-child(even){background:#f4f8f8}th{background:#e6f0f1;color:#164657}
+td:first-child,th:first-child{text-align:left;font-weight:600;position:sticky;left:0;background:#f2f6f6}th:first-child{background:#e6f0f1}
+details{margin:21px 0;border:1px solid #cbdde0;padding:12px 17px}summary{color:#115f61;cursor:pointer;font-weight:630}details[open] summary{margin-bottom:15px}
+footer{font-size:13px;margin-top:34px;color:#506d79;border-top:1px solid #d7e3e6;padding-top:16px}
+@media(max-width:800px){main{margin:0 auto;padding:0 18px 30px}header{margin:0 -18px;padding:27px 18px}h2{font-size:22px}body{font-size:15px}figure{padding:14px 10px}details{padding:10px}}
+@media print{main{margin:0;padding:0;box-shadow:none}body{background:white;font-size:10pt}header{color:#12394a;background:white;padding:0;margin:0}header p{color:#405863}nav{display:none}svg{min-width:0}table{font-size:8pt;white-space:normal}th,td{padding:4px}.plot,.matrix{overflow:visible}tr,figure{break-inside:avoid}h2,h3{break-after:avoid}}
+
+    .equation{background:#f2f7f8;text-align:center;padding:13px 16px;font-family:Georgia,serif;font-size:18px}hr{margin:64px 0 25px;border:none;border-top:4px solid #17445a}
+    .kicker2{color:#197261;font-size:17px}.formula,sub{font-family:Georgia,serif}h2,h3{scroll-margin-top:24px}
+    </style></head><body><main><header><div class="kicker">RETINAL VESSELS　/　PR 26　/　B + C</div><h1>哪些放大收益能复现，哪些内部变化能解释失分？</h1><p>Colab · NVIDIA L4　　2026-12-19　　五份冻结权重</p></header><nav><a href="#h">H2 操作</a><a href="#groups">通道复核</a><a href="#ordinary">普通倍率</a><a href="#g">绿色与 E3</a><a href="#repeat">换权重复验</a></nav>
+<p><a href="https://github.com/Yileina-Monv/retinal-vessel-study/pull/26">PR #26</a>　·　B、C 机制补验　·　2026-12-19　·　完整阅读版　·　分组图　·　原始汇总表</p>
+<h2>先看结论</h2>
+<p><strong>普通倍率。</strong> 第一步指 1× 到 1.5×，第二步指 1.5× 到 2.25×。同一张图、同一误报预算，五份权重在两个来源的 10 个组合里，1× 到 1.5× 的组均命中率都上升。再放到 2.25×，IDRiD 的下降能在五份权重分别复现。MAPLES 的全体近区点均值下降，区间跨零。只有 31/74 张 IDRiD 和 11/47 张 MAPLES 在第一步五份权重全都改善。</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th style="text-align:right">图数</th>
+<th style="text-align:right">1×</th>
+<th style="text-align:right">1.5×</th>
+<th style="text-align:right">2.25×</th>
+<th style="text-align:right">第一步</th>
+<th style="text-align:right">第二步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD</td>
+<td style="text-align:right">74</td>
+<td style="text-align:right">39.15</td>
+<td style="text-align:right">48.39</td>
+<td style="text-align:right">42.06</td>
+<td style="text-align:right">+9.24 ［4.93，13.82］</td>
+<td style="text-align:right">−6.33 ［−10.40，−2.16］</td>
+</tr>
+<tr>
+<td>MAPLES</td>
+<td style="text-align:right">47</td>
+<td style="text-align:right">52.78</td>
+<td style="text-align:right">63.03</td>
+<td style="text-align:right">58.97</td>
+<td style="text-align:right">+10.25 ［3.68，17.45］</td>
+<td style="text-align:right">−4.06 ［−9.26，0.82］</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>对位置的干预。</strong> 在 IDRiD 的 72 张定向点照片上，单独将局部绿色明暗差对应的响应从 1.5× 转给 2.25×，高倍命中继续下降。改换擦除指定明暗差后仍留在 E3 跳接里的表征，高倍能恢复命中。反向交换会损失低倍命中。三份追加权重中，对齐的空间改变量比等强度错位对照多恢复 +9.10 ［6.19，12.63］ 点，反向多削弱 +3.85 ［2.14，5.64］ 点。这个位置对照在 MAPLES 上仍不确定。详见普通倍率与 E3 复验或图文版。</p>
+<p><strong>H2 与通道。</strong> 其他运算都密时，加密第三对池化和上采样比其他运算都疏时更有利。IDRiD 的双向实验支持 E3 跳接与上采样 U2 参与其中。让 U2 的四个核相位共用平均输出，U2 的环境差就缩小了 4.55 点。按局部导数选出的 32 个通道未能稳定胜过等量、等强度的对照。</p>
+<h2>如何读数</h2>
+<p><a href="https://github.com/Yileina-Monv/retinal-vessel-study/pull/26">PR #26</a> 用冻结 U-Net 检查眼底图像放大后的细血管检出。本轮把“改动有效”与“为什么有效”分开。前者看同图跨权重的复现，后者要实际改变被怀疑的内部量，观察两端的收益如何改变。</p>
+<ul>
+<li><strong>分母。</strong> 输入包恢复 81 张 IDRiD 和 138 张 MAPLES。近区指原方案的出血外环。121 张图有近区细血管参考点，其中 IDRiD 74 张、4,498 点，MAPLES 47 张、411 点。局部绿色干预只在预先确定方向的 806 个位置读数，分别为 72 张 659 点和 43 张 147 点。没有此类目标的照片不记为 0 分。</li>
+<li><strong>计分。</strong> 同一个 384 像素原图视野，256 像素核心区域。各条件在每张图上单独按全环确定背景界值，每千格环区最多允许 15 格背景误报。中心或上下左右一格任一预测分数严格超过界值算 D1 命中。D0 只看中心。两个终点均未评价整段血管连通性。</li>
+<li><strong>权重。</strong> 共用从 FIVES 训练得到的起点，I27、I28、I29 在 IDRiD 微调，M27、M28 在 MAPLES 微调。模型是五层编码的 U-Net，通道数 32、64、128、256、512，组归一化，7,763,041 个参数。五份微调权重都在两种照片上推理，先用 I27、M27 做双向干预，再用另外三份权重复验位置作用。不同折和种子之间有重叠，本次没有重新训练。</li>
+<li><strong>区间。</strong> 同一张图先求条件差，跨权重汇总先在图内平均，再使每张图等权。区间均为按照片重抽样 20,000 次的 95% 百分位区间，除另外注明外未作多重比较校正。区间跨零表示当前数据不能稳定区分方向，不能拿来证明无作用。跨照片来源筛选通道的区间以选定的通道为条件。</li>
+<li><strong>边界。</strong> 仍缺 60 张 MAPLES，不能外推回原来 198 张全池。本次沿用合并研究池，包括 IDRiD 原测试部分和先前参与微调、提出假说的照片。同一患者可能有多张照片，不能把这些结果当作独立临床验证。</li>
+</ul>
+<h2 id="h">B　同一个 H2 改动为什么随其他层的间距改变效果？</h2>
+<h3>把操作和环境分开</h3>
+<p>在同一张 3 倍双线性格点图上保留所有采样相位，每隔 3 格（疏）或 2 格（密）运算，再交织回去。各相位在同一张图内共用组归一化。这样可只改一个运算的取值间距，总格点数、视野和权重都不变。这种构造仍改变取值邻域与配准，不能直接代表普通推理从 1.5× 改到 2.25×。</p>
+<p>H2 是第三次池化 P2 和对应转置卷积 U2。用 <i>Y<sub>S,0</sub></i> 表示其余运算都疏、H2 也疏的 D1，<i>Y<sub>S,1</sub></i> 表示只把 H2 改密。其余运算全密时记作 <i>D</i>。做同一项改动，比较两个环境中的收益。</p>
+<p class="equation">g<sub>S</sub>=Y<sub>S,1</sub>−Y<sub>S,0</sub>,　　 g<sub>D</sub>=Y<sub>D,1</sub>−Y<sub>D,0</sub>,　　 I=g<sub>D</sub>−g<sub>S</sub>.</p>
+<figure><h4>同一个间距改动，换个环境效果如何？</h4><div class="plot"><svg aria-label="配对均值和区间，单位百分点" role="img" viewBox="0 0 1010 362" xmlns="http://www.w3.org/2000/svg"><rect fill="#f2f6f7" height="91" rx="6" width="1010" x="0" y="42"></rect><rect fill="#fafbf9" height="91" rx="6" width="1010" x="0" y="136"></rect><rect fill="#f2f6f7" height="91" rx="6" width="1010" x="0" y="230"></rect><line stroke="#d9e1e3" stroke-width="0.9" x1="255.0" x2="255.0" y1="36" y2="323"></line><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="255.0" y="25">-10</text><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="255.0" y="350">-10</text><line stroke="#d9e1e3" stroke-width="0.9" x1="340.0" x2="340.0" y1="36" y2="323"></line><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="340.0" y="25">-5</text><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="340.0" y="350">-5</text><line stroke="#8299a4" stroke-width="1.6" x1="425.0" x2="425.0" y1="36" y2="323"></line><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="425.0" y="25">0</text><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="425.0" y="350">0</text><line stroke="#d9e1e3" stroke-width="0.9" x1="510.0" x2="510.0" y1="36" y2="323"></line><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="510.0" y="25">5</text><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="510.0" y="350">5</text><line stroke="#d9e1e3" stroke-width="0.9" x1="595.0" x2="595.0" y1="36" y2="323"></line><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="595.0" y="25">10</text><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="595.0" y="350">10</text><line stroke="#d9e1e3" stroke-width="0.9" x1="680.0" x2="680.0" y1="36" y2="323"></line><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="680.0" y="25">15</text><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="680.0" y="350">15</text><text fill="#203b4b" font-size="15" font-weight="600" text-anchor="start" x="16.0" y="25">照片来源 · 对照</text><text fill="#203b4b" font-size="15" font-weight="600" text-anchor="end" x="762.0" y="25">均值</text><text fill="#203b4b" font-size="15" font-weight="600" text-anchor="middle" x="861.0" y="25">95% 区间</text><text fill="#203b4b" font-size="15" font-weight="600" text-anchor="end" x="981.0" y="25">图数</text><text fill="#203b4b" font-size="16" font-weight="650" text-anchor="start" x="15.0" y="66">H2 · 疏环境</text><text fill="#125A81" font-size="15" font-weight="500" text-anchor="start" x="27.0" y="94">IDRiD · avg5</text><g><title>IDRiD avg5 · H2 · 疏环境 · -2.4289 [-4.7826, 0.0460] 百分点</title><path d="M343.6952881336212 89H425.7822750339283 M343.6952881336212 85v8 M425.7822750339283 85v8" fill="none" stroke="#125A81" stroke-linecap="round" stroke-width="2.4"></path><circle cx="383.7093968563687" cy="89" fill="#125A81" r="5" stroke="white" stroke-width="1.5"></circle></g><text fill="#125A81" font-size="15" font-weight="600" text-anchor="end" x="762.0" y="94">-2.43</text><text fill="#203b4b" font-size="14" font-weight="400" text-anchor="middle" x="860.0" y="94">[-4.78, 0.05]</text><text fill="#203b4b" font-size="15" font-weight="400" text-anchor="end" x="981.0" y="94">74</text><text fill="#078575" font-size="15" font-weight="500" text-anchor="start" x="27.0" y="122">MAPLES · avg5</text><g><title>MAPLES avg5 · H2 · 疏环境 · -2.3427 [-5.9627, 1.3633] 百分点</title><path d="M323.6340388417244 117H448.17580050230026 M323.6340388417244 113v8 M448.17580050230026 113v8" fill="none" stroke="#078575" stroke-linecap="round" stroke-width="2.4"></path><circle cx="385.17365579738384" cy="117" fill="#078575" r="5" stroke="white" stroke-width="1.5"></circle></g><text fill="#078575" font-size="15" font-weight="600" text-anchor="end" x="762.0" y="122">-2.34</text><text fill="#203b4b" font-size="14" font-weight="400" text-anchor="middle" x="860.0" y="122">[-5.96, 1.36]</text><text fill="#203b4b" font-size="15" font-weight="400" text-anchor="end" x="981.0" y="122">47</text><text fill="#203b4b" font-size="16" font-weight="650" text-anchor="start" x="15.0" y="160">H2 · 密环境</text><text fill="#125A81" font-size="15" font-weight="500" text-anchor="start" x="27.0" y="188">IDRiD · avg5</text><g><title>IDRiD avg5 · H2 · 密环境 · 6.9187 [4.7988, 9.1655] 百分点</title><path d="M506.57899938821794 183H580.8136361360549 M506.57899938821794 179v8 M580.8136361360549 179v8" fill="none" stroke="#125A81" stroke-linecap="round" stroke-width="2.4"></path><circle cx="542.6182710243875" cy="183" fill="#125A81" r="5" stroke="white" stroke-width="1.5"></circle></g><text fill="#125A81" font-size="15" font-weight="600" text-anchor="end" x="762.0" y="188">+6.92</text><text fill="#203b4b" font-size="14" font-weight="400" text-anchor="middle" x="860.0" y="188">[4.80, 9.17]</text><text fill="#203b4b" font-size="15" font-weight="400" text-anchor="end" x="981.0" y="188">74</text><text fill="#078575" font-size="15" font-weight="500" text-anchor="start" x="27.0" y="216">MAPLES · avg5</text><g><title>MAPLES avg5 · H2 · 密环境 · 5.3372 [0.9015, 10.1492] 百分点</title><path d="M440.3248361766338 211H597.5370717763899 M440.3248361766338 207v8 M597.5370717763899 207v8" fill="none" stroke="#078575" stroke-linecap="round" stroke-width="2.4"></path><circle cx="515.7317175064632" cy="211" fill="#078575" r="5" stroke="white" stroke-width="1.5"></circle></g><text fill="#078575" font-size="15" font-weight="600" text-anchor="end" x="762.0" y="216">+5.34</text><text fill="#203b4b" font-size="14" font-weight="400" text-anchor="middle" x="860.0" y="216">[0.90, 10.15]</text><text fill="#203b4b" font-size="15" font-weight="400" text-anchor="end" x="981.0" y="216">47</text><text fill="#203b4b" font-size="16" font-weight="650" text-anchor="start" x="15.0" y="254">两环境收益差</text><text fill="#125A81" font-size="15" font-weight="500" text-anchor="start" x="27.0" y="282">IDRiD · avg5</text><g><title>IDRiD avg5 · 两环境收益差 · 9.3476 [5.5209, 13.3154] 百分点</title><path d="M518.8545337438584 277H651.3622495651246 M518.8545337438584 273v8 M651.3622495651246 273v8" fill="none" stroke="#125A81" stroke-linecap="round" stroke-width="2.4"></path><circle cx="583.9088741680187" cy="277" fill="#125A81" r="5" stroke="white" stroke-width="1.5"></circle></g><text fill="#125A81" font-size="15" font-weight="600" text-anchor="end" x="762.0" y="282">+9.35</text><text fill="#203b4b" font-size="14" font-weight="400" text-anchor="middle" x="860.0" y="282">[5.52, 13.32]</text><text fill="#203b4b" font-size="15" font-weight="400" text-anchor="end" x="981.0" y="282">74</text><text fill="#078575" font-size="15" font-weight="500" text-anchor="start" x="27.0" y="310">MAPLES · avg5</text><g><title>MAPLES avg5 · 两环境收益差 · 7.6799 [1.5463, 13.6174] 百分点</title><path d="M451.28640590310096 305H656.4959159612653 M451.28640590310096 301v8 M656.4959159612653 301v8" fill="none" stroke="#078575" stroke-linecap="round" stroke-width="2.4"></path><circle cx="555.5580617090793" cy="305" fill="#078575" r="5" stroke="white" stroke-width="1.5"></circle></g><text fill="#078575" font-size="15" font-weight="600" text-anchor="end" x="762.0" y="310">+7.68</text><text fill="#203b4b" font-size="14" font-weight="400" text-anchor="middle" x="860.0" y="310">[1.55, 13.62]</text><text fill="#203b4b" font-size="15" font-weight="400" text-anchor="end" x="981.0" y="310">47</text></svg></div><figcaption>点为配对均值，线为 95% 按照片重抽区间。单位为百分点。</figcaption></figure>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th style="text-align:right">其余都疏</th>
+<th style="text-align:right">其余都密</th>
+<th style="text-align:right">环境差</th>
+<th style="text-align:right">环境差升 / 平 / 降</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD</td>
+<td style="text-align:right">−2.43 ［−4.78，0.05］</td>
+<td style="text-align:right">+6.92 ［4.80，9.17］</td>
+<td style="text-align:right">+9.35 ［5.52，13.32］</td>
+<td style="text-align:right">55 / 5 / 14</td>
+</tr>
+<tr>
+<td>MAPLES</td>
+<td style="text-align:right">−2.34 ［−5.96，1.36］</td>
+<td style="text-align:right">+5.34 ［0.90，10.15］</td>
+<td style="text-align:right">+7.68 ［1.55，13.62］</td>
+<td style="text-align:right">25 / 14 / 8</td>
+</tr>
+</tbody>
+</table></div>
+<p>五份权重在两种来源上的十个环境差均为正。IDRiD 的五个区间都在零以上，MAPLES 只有 I27、I28 如此。两种来源上，疏环境的平均收益区间都包含零，密环境的区间均为正。可以说环境改变了 H2 的收益，不能断言在疏环境下加密 H2 一定有害。MAPLES 改用 30‰ 预算或只看中心点时，环境差的区间也包含零。</p>
+<details>
+<summary>逐权重的四端点差值、计分方式和点数限制</summary>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">其余都疏</th>
+<th style="text-align:right">其余都密</th>
+<th style="text-align:right">环境差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">−3.01 ［−5.31，−0.58］</td>
+<td style="text-align:right">+6.34 ［3.89，8.97］</td>
+<td style="text-align:right">+9.35 ［5.59，13.22］</td>
+</tr>
+<tr>
+<td>IDRiD · I28</td>
+<td style="text-align:right">−2.47 ［−4.54，−0.50］</td>
+<td style="text-align:right">+6.79 ［4.53，9.30］</td>
+<td style="text-align:right">+9.26 ［6.12，12.62］</td>
+</tr>
+<tr>
+<td>IDRiD · I29</td>
+<td style="text-align:right">−1.94 ［−4.49，0.61］</td>
+<td style="text-align:right">+6.21 ［3.83，8.65］</td>
+<td style="text-align:right">+8.14 ［4.13，12.27］</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">−0.98 ［−4.02，2.23］</td>
+<td style="text-align:right">+6.86 ［4.10，9.63］</td>
+<td style="text-align:right">+7.84 ［3.01，12.66］</td>
+</tr>
+<tr>
+<td>IDRiD · M28</td>
+<td style="text-align:right">−3.75 ［−8.35，0.89］</td>
+<td style="text-align:right">+8.40 ［5.51，11.41］</td>
+<td style="text-align:right">+12.15 ［5.48，18.87］</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">−3.31 ［−7.27，0.61］</td>
+<td style="text-align:right">+5.87 ［0.31，12.72］</td>
+<td style="text-align:right">+9.19 ［2.85，16.49］</td>
+</tr>
+<tr>
+<td>MAPLES · I28</td>
+<td style="text-align:right">−6.08 ［−12.04，−0.93］</td>
+<td style="text-align:right">+4.09 ［−0.16，9.69］</td>
+<td style="text-align:right">+10.18 ［3.04，18.55］</td>
+</tr>
+<tr>
+<td>MAPLES · I29</td>
+<td style="text-align:right">−1.58 ［−6.23，2.71］</td>
+<td style="text-align:right">+3.24 ［−4.61，11.34］</td>
+<td style="text-align:right">+4.82 ［−3.78，13.61］</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">+0.14 ［−6.44，6.96］</td>
+<td style="text-align:right">+4.55 ［−0.17，9.46］</td>
+<td style="text-align:right">+4.41 ［−4.60，12.97］</td>
+</tr>
+<tr>
+<td>MAPLES · M28</td>
+<td style="text-align:right">−0.88 ［−7.69，6.01］</td>
+<td style="text-align:right">+8.93 ［2.26，16.50］</td>
+<td style="text-align:right">+9.81 ［−0.79，20.52］</td>
+</tr>
+</tbody>
+</table></div>
+<p>下表只比较 <i>I</i>，单位均为百分点。</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th style="text-align:right">D0</th>
+<th style="text-align:right">5‰</th>
+<th style="text-align:right">30‰</th>
+<th style="text-align:right">每图至少五点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD</td>
+<td style="text-align:right">+12.61 ［8.62，16.97］</td>
+<td style="text-align:right">+13.41 ［9.76，17.10］</td>
+<td style="text-align:right">+8.39 ［5.04，11.99］</td>
+<td style="text-align:right">+9.71 ［6.42，13.21］</td>
+</tr>
+<tr>
+<td>MAPLES</td>
+<td style="text-align:right">+8.03 ［−1.51，17.39］</td>
+<td style="text-align:right">+11.47 ［2.05，21.23］</td>
+<td style="text-align:right">+1.99 ［−3.21，6.83］</td>
+<td style="text-align:right">+7.28 ［1.60，12.88］</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h3>改变从哪里传过去？</h3>
+<p>改变 P2 会影响进入解码器的 E3 跳接和经瓶颈 B 的输出。它既不改变 E0 到 E2 的跳接，也不自动切换解码器的 U2。对 E3、B、U2 三处的旧值与新值逐项交叉，在两种环境各跑 <i>2³=8</i> 个条件。计分使用同一批照片上的完整环区。按六种切换顺序求每项的平均边际贡献，再用密环境的贡献减疏环境的贡献。</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">环境差</th>
+<th style="text-align:right">经 E3 跳接</th>
+<th style="text-align:right">经瓶颈 B</th>
+<th style="text-align:right">经上采样 U2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">+9.35 ［5.59，13.22］</td>
+<td style="text-align:right">+3.85 ［2.12，6.01］</td>
+<td style="text-align:right">−0.42 ［−1.20，0.34］</td>
+<td style="text-align:right">+5.92 ［2.78，9.17］</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">+7.84 ［3.01，12.66］</td>
+<td style="text-align:right">+2.72 ［0.94，4.46］</td>
+<td style="text-align:right">−0.26 ［−1.36，0.73］</td>
+<td style="text-align:right">+5.38 ［0.89，9.85］</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">+9.19 ［2.85，16.49］</td>
+<td style="text-align:right">−0.10 ［−2.80，2.55］</td>
+<td style="text-align:right">+2.27 ［−0.09，5.33］</td>
+<td style="text-align:right">+7.02 ［0.29，14.23］</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">+4.41 ［−4.60，12.97］</td>
+<td style="text-align:right">+1.71 ［−1.68，5.41］</td>
+<td style="text-align:right">−0.96 ［−2.81，0.30］</td>
+<td style="text-align:right">+3.66 ［−5.21，11.76］</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 IDRiD，两份主权重的平均环境差为 +8.59 ［4.81，12.48］ 点。按六种切换顺序均分，E3 为 +3.28 ［2.15，4.50］、瓶颈 B 为 −0.34 ［−1.13，0.34］、U2 为 +5.65 ［2.22，8.97］ 点。E3 和 U2 在两份权重的区间均高于零。MAPLES 上这三项的两权重均值区间都跨零。</p>
+<details>
+<summary>单独切换和最后切换得到同样的值吗？</summary>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">E3 单开</th>
+<th style="text-align:right">E3 最后开</th>
+<th style="text-align:right">U2 单开</th>
+<th style="text-align:right">U2 最后开</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">+4.39 ［2.68，6.32］</td>
+<td style="text-align:right">+2.99 ［0.78，5.83］</td>
+<td style="text-align:right">+6.96 ［3.21，10.85］</td>
+<td style="text-align:right">+4.55 ［1.58，7.54］</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">+3.63 ［0.98，6.32］</td>
+<td style="text-align:right">+1.93 ［−0.09，3.79］</td>
+<td style="text-align:right">+5.60 ［1.46，9.63］</td>
+<td style="text-align:right">+5.29 ［−0.09，10.80］</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">+0.19 ［−3.57，3.83］</td>
+<td style="text-align:right">+0.54 ［−2.71，4.05］</td>
+<td style="text-align:right">+8.00 ［1.11，15.53］</td>
+<td style="text-align:right">+6.98 ［−0.81，14.54］</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">+0.91 ［−5.57，7.30］</td>
+<td style="text-align:right">+1.82 ［−1.51，5.58］</td>
+<td style="text-align:right">+3.58 ［−5.79，12.68］</td>
+<td style="text-align:right">+3.05 ［−5.94，11.58］</td>
+</tr>
+</tbody>
+</table></div>
+<p>“单开”保持另外两项为旧值。“最后开”则让另外两项先切到新值。两列给的是该项在两环境间的作用差。平均分配交互仅是一个可复算的分解约定。</p>
+</details>
+<h3>在 U2 内再区分取值位置和卷积核相位</h3>
+<p>U2 的核宽和步长都是 2，每个输出格读取一个输入位置的全部通道。改变间距时，读取的位置与使用的核权重都可能变。在同一个解码输入 D3 上，把这两个选择分开切换。先在每种池化状态下对两种顺序取平均，再对两种池化状态取平均。</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">U2 环境差</th>
+<th style="text-align:right">取值位置项</th>
+<th style="text-align:right">核相位项</th>
+<th style="text-align:right">位置减相位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">+5.75 ［2.63，8.99］</td>
+<td style="text-align:right">+1.32 ［−0.41，2.76］</td>
+<td style="text-align:right">+4.43 ［1.45，7.41］</td>
+<td style="text-align:right">−3.11 ［−6.84，0.32］</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">+5.44 ［0.90，9.93］</td>
+<td style="text-align:right">+2.47 ［1.10，3.76］</td>
+<td style="text-align:right">+2.98 ［−1.11，6.98］</td>
+<td style="text-align:right">−0.51 ［−4.43，3.49］</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">+7.49 ［0.92，14.54］</td>
+<td style="text-align:right">+1.51 ［−2.53，6.37］</td>
+<td style="text-align:right">+5.98 ［0.51，11.70］</td>
+<td style="text-align:right">−4.48 ［−12.02，2.93］</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">+3.31 ［−5.39，11.22］</td>
+<td style="text-align:right">−1.00 ［−3.65，1.37］</td>
+<td style="text-align:right">+4.32 ［−4.16，12.41］</td>
+<td style="text-align:right">−5.32 ［−14.43，3.48］</td>
+</tr>
+</tbody>
+</table></div>
+<p>上表将 P2 视为一个整体，前一表拆成 E3 和 B 两条路，分配交互的顺序不同。两表中 U2 的平均贡献不必精确相等。混合位置和相位也可能重复使用一部分输出并漏用另一部分。再做一项独立对照，让每个输入位置使用四种核相位的平均输出，同时保留原来的取值位置变化。</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">原 U2</th>
+<th style="text-align:right">相位平均后</th>
+<th style="text-align:right">原值减平均后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">+5.75 ［2.63，8.99］</td>
+<td style="text-align:right">+1.25 ［−0.28，2.62］</td>
+<td style="text-align:right">+4.50 ［1.59，7.39］</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">+5.44 ［0.90，9.93］</td>
+<td style="text-align:right">+0.84 ［−0.25，1.89］</td>
+<td style="text-align:right">+4.60 ［0.19，9.14］</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">+7.49 ［0.92，14.54］</td>
+<td style="text-align:right">+0.97 ［−2.75，4.61］</td>
+<td style="text-align:right">+6.52 ［0.35，13.43］</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">+3.31 ［−5.39，11.22］</td>
+<td style="text-align:right">−1.02 ［−6.66，3.27］</td>
+<td style="text-align:right">+4.34 ［−5.45，14.46］</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 IDRiD，分别固定两种池化状态观察 U2，再取平均。两份主权重的 U2 环境差由 +5.60 ［2.16，8.92］ 缩到 +1.05 ［−0.05，2.02］，同图减少 +4.55 ［1.20，7.93］ 点。I27、M27 分别缩小 4.50 和 4.60 点。这说明输出格使用哪一组核权重会影响 U2 的收益。位置项减相位项为 −1.81 ［−5.28，1.48］ 点，尚不能确定哪项更大。相位平均也会平滑空间细节。MAPLES 的缩小量为 +5.43 ［−1.62，13.34］ 点，方向仍不确定。</p>
+<h3 id="groups">局部预测挑出的 32 个 E3 通道，真能恢复收益吗？</h3>
+<p>每张图按原顺序取至多四个定向点，在同一张 160 像素裁块上计算目标与配对背景的 logit 差。用这个差对 E3 跳接求导，与同状态下密、疏 E3 的改变量相乘并在空间上求和。把 H2 改密前后的预估变化相减，作为该通道对收益变化的一阶预测。I27 和 M27 各自排序，通道编号不跨模型混用。</p>
+<ul>
+<li>IDRiD 的 72 张图和 273 处位置仅用于为 MAPLES 选择通道。反方向用 MAPLES 的 43 张图和 104 处位置选择，再到 IDRiD 干预。两套来源相互选择，不能恢复独立测试资格。实测 D1 覆盖 74 张和 47 张全部适用照片。</li>
+<li>两种来源上 256 个通道评分的 Spearman 相关为 I27 的 0.551、M27 的 0.520。各自前 32 名分别重合 16 和 19 个。排序相似只说明筛选分数有一定重复性。</li>
+<li>从未选通道中按改变量的均方根一一匹配 32 个对照。干预时在每个窗口、每种 H2 状态下缩短较大的改变量，使两组实际改动等强。其余网络固定。全 E3 对照换 256 个通道，未与 32 通道组匹配强度。</li>
+</ul>
+<p>在两个 H2 状态中分别把密端的同状态 E3 送到疏端，反向操作则把疏端送到密端。恢复量为 <i>g′<sub>S</sub>−g<sub>S</sub></i>，削弱量为 <i>g<sub>D</sub>−g′<sub>D</sub></i>。仅在某一端绝对 D1 上升不算通过。若候选可以解释反转，两列都应为正，且都应优于等强度对照。</p>
+<figure><h4>候选通道是否比等强度对照更有效？</h4><div class="plot"><svg aria-label="配对均值和区间，单位百分点" role="img" viewBox="0 0 1010 380" xmlns="http://www.w3.org/2000/svg"><rect fill="#f2f6f7" height="147" rx="6" width="1010" x="0" y="42"></rect><rect fill="#fafbf9" height="147" rx="6" width="1010" x="0" y="192"></rect><line stroke="#d9e1e3" stroke-width="0.9" x1="255.0" x2="255.0" y1="36" y2="341"></line><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="255.0" y="25">-2.5</text><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="255.0" y="368">-2.5</text><line stroke="#8299a4" stroke-width="1.6" x1="340.0" x2="340.0" y1="36" y2="341"></line><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="340.0" y="25">0</text><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="340.0" y="368">0</text><line stroke="#d9e1e3" stroke-width="0.9" x1="425.0" x2="425.0" y1="36" y2="341"></line><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="425.0" y="25">2.5</text><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="425.0" y="368">2.5</text><line stroke="#d9e1e3" stroke-width="0.9" x1="510.0" x2="510.0" y1="36" y2="341"></line><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="510.0" y="25">5</text><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="510.0" y="368">5</text><line stroke="#d9e1e3" stroke-width="0.9" x1="595.0" x2="595.0" y1="36" y2="341"></line><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="595.0" y="25">7.5</text><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="595.0" y="368">7.5</text><line stroke="#d9e1e3" stroke-width="0.9" x1="680.0" x2="680.0" y1="36" y2="341"></line><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="680.0" y="25">10</text><text fill="#5b7180" font-size="14" font-weight="400" text-anchor="middle" x="680.0" y="368">10</text><text fill="#203b4b" font-size="15" font-weight="600" text-anchor="start" x="16.0" y="25">照片来源 · 对照</text><text fill="#203b4b" font-size="15" font-weight="600" text-anchor="end" x="762.0" y="25">均值</text><text fill="#203b4b" font-size="15" font-weight="600" text-anchor="middle" x="861.0" y="25">95% 区间</text><text fill="#203b4b" font-size="15" font-weight="600" text-anchor="end" x="981.0" y="25">图数</text><text fill="#203b4b" font-size="16" font-weight="650" text-anchor="start" x="15.0" y="66">疏端恢复 · 候选减对照</text><text fill="#125A81" font-size="15" font-weight="500" text-anchor="start" x="27.0" y="94">IDRiD · I27</text><g><title>IDRiD I27 · 疏端恢复 · 候选减对照 · -0.3532 [-2.2308, 1.1702] 百分点</title><path d="M264.1537187457085 89H379.7873554527759 M264.1537187457085 85v8 M379.7873554527759 85v8" fill="none" stroke="#125A81" stroke-linecap="round" stroke-width="2.4"></path><circle cx="327.9925271271302" cy="89" fill="#125A81" r="5" stroke="white" stroke-width="1.5"></circle></g><text fill="#125A81" font-size="15" font-weight="600" text-anchor="end" x="762.0" y="94">-0.35</text><text fill="#203b4b" font-size="14" font-weight="400" text-anchor="middle" x="860.0" y="94">[-2.23, 1.17]</text><text fill="#203b4b" font-size="15" font-weight="400" text-anchor="end" x="981.0" y="94">74</text><text fill="#078575" font-size="15" font-weight="500" text-anchor="start" x="27.0" y="122">IDRiD · M27</text><g><title>IDRiD M27 · 疏端恢复 · 候选减对照 · 0.1626 [-1.6576, 1.8444] 百分点</title><path d="M283.64262491464615 117H402.7094101309776 M283.64262491464615 113v8 M402.7094101309776 113v8" fill="none" stroke="#078575" stroke-linecap="round" stroke-width="2.4"></path><circle cx="345.52993151844987" cy="117" fill="#078575" r="5" stroke="white" stroke-width="1.5"></circle></g><text fill="#078575" font-size="15" font-weight="600" text-anchor="end" x="762.0" y="122">+0.16</text><text fill="#203b4b" font-size="14" font-weight="400" text-anchor="middle" x="860.0" y="122">[-1.66, 1.84]</text><text fill="#203b4b" font-size="15" font-weight="400" text-anchor="end" x="981.0" y="122">74</text><text fill="#9D5418" font-size="15" font-weight="500" text-anchor="start" x="27.0" y="150">MAPLES · I27</text><g><title>MAPLES I27 · 疏端恢复 · 候选减对照 · 0.2747 [-0.7975, 1.5226] 百分点</title><path d="M312.8835748434067 145H391.7696444451808 M312.8835748434067 141v8 M391.7696444451808 141v8" fill="none" stroke="#9D5418" stroke-linecap="round" stroke-width="2.4"></path><circle cx="349.34085135750263" cy="145" fill="#9D5418" r="5" stroke="white" stroke-width="1.5"></circle></g><text fill="#9D5418" font-size="15" font-weight="600" text-anchor="end" x="762.0" y="150">+0.27</text><text fill="#203b4b" font-size="14" font-weight="400" text-anchor="middle" x="860.0" y="150">[-0.80, 1.52]</text><text fill="#203b4b" font-size="15" font-weight="400" text-anchor="end" x="981.0" y="150">47</text><text fill="#754390" font-size="15" font-weight="500" text-anchor="start" x="27.0" y="178">MAPLES · M27</text><g><title>MAPLES M27 · 疏端恢复 · 候选减对照 · 2.4556 [-1.9184, 8.1333] 百分点</title><path d="M274.7739090144634 173H616.5327340126037 M274.7739090144634 169v8 M616.5327340126037 169v8" fill="none" stroke="#754390" stroke-linecap="round" stroke-width="2.4"></path><circle cx="423.49186018011176" cy="173" fill="#754390" r="5" stroke="white" stroke-width="1.5"></circle></g><text fill="#754390" font-size="15" font-weight="600" text-anchor="end" x="762.0" y="178">+2.46</text><text fill="#203b4b" font-size="14" font-weight="400" text-anchor="middle" x="860.0" y="178">[-1.92, 8.13]</text><text fill="#203b4b" font-size="15" font-weight="400" text-anchor="end" x="981.0" y="178">47</text><text fill="#203b4b" font-size="16" font-weight="650" text-anchor="start" x="15.0" y="216">密端削弱 · 候选减对照</text><text fill="#125A81" font-size="15" font-weight="500" text-anchor="start" x="27.0" y="244">IDRiD · I27</text><g><title>IDRiD I27 · 密端削弱 · 候选减对照 · 0.1344 [-1.0082, 1.3238] 百分点</title><path d="M305.72131180763245 239H385.0099760890007 M305.72131180763245 235v8 M385.0099760890007 235v8" fill="none" stroke="#125A81" stroke-linecap="round" stroke-width="2.4"></path><circle cx="344.5686556974339" cy="239" fill="#125A81" r="5" stroke="white" stroke-width="1.5"></circle></g><text fill="#125A81" font-size="15" font-weight="600" text-anchor="end" x="762.0" y="244">+0.13</text><text fill="#203b4b" font-size="14" font-weight="400" text-anchor="middle" x="860.0" y="244">[-1.01, 1.32]</text><text fill="#203b4b" font-size="15" font-weight="400" text-anchor="end" x="981.0" y="244">74</text><text fill="#078575" font-size="15" font-weight="500" text-anchor="start" x="27.0" y="272">IDRiD · M27</text><g><title>IDRiD M27 · 密端削弱 · 候选减对照 · -0.5191 [-1.5727, 0.4996] 百分点</title><path d="M286.52842556238176 267H356.9870723843574 M286.52842556238176 263v8 M356.9870723843574 263v8" fill="none" stroke="#078575" stroke-linecap="round" stroke-width="2.4"></path><circle cx="322.3498835661632" cy="267" fill="#078575" r="5" stroke="white" stroke-width="1.5"></circle></g><text fill="#078575" font-size="15" font-weight="600" text-anchor="end" x="762.0" y="272">-0.52</text><text fill="#203b4b" font-size="14" font-weight="400" text-anchor="middle" x="860.0" y="272">[-1.57, 0.50]</text><text fill="#203b4b" font-size="15" font-weight="400" text-anchor="end" x="981.0" y="272">74</text><text fill="#9D5418" font-size="15" font-weight="500" text-anchor="start" x="27.0" y="300">MAPLES · I27</text><g><title>MAPLES I27 · 密端削弱 · 候选减对照 · 1.9738 [-1.5346, 5.4095] 百分点</title><path d="M287.8244873762131 295H523.9225716829299 M287.8244873762131 291v8 M523.9225716829299 291v8" fill="none" stroke="#9D5418" stroke-linecap="round" stroke-width="2.4"></path><circle cx="407.10785976280886" cy="295" fill="#9D5418" r="5" stroke="white" stroke-width="1.5"></circle></g><text fill="#9D5418" font-size="15" font-weight="600" text-anchor="end" x="762.0" y="300">+1.97</text><text fill="#203b4b" font-size="14" font-weight="400" text-anchor="middle" x="860.0" y="300">[-1.53, 5.41]</text><text fill="#203b4b" font-size="15" font-weight="400" text-anchor="end" x="981.0" y="300">47</text><text fill="#754390" font-size="15" font-weight="500" text-anchor="start" x="27.0" y="328">MAPLES · M27</text><g><title>MAPLES M27 · 密端削弱 · 候选减对照 · -0.0603 [-1.3326, 1.1067] 百分点</title><path d="M294.69127228856087 323H377.6286417365074 M294.69127228856087 319v8 M377.6286417365074 319v8" fill="none" stroke="#754390" stroke-linecap="round" stroke-width="2.4"></path><circle cx="337.951176945164" cy="323" fill="#754390" r="5" stroke="white" stroke-width="1.5"></circle></g><text fill="#754390" font-size="15" font-weight="600" text-anchor="end" x="762.0" y="328">-0.06</text><text fill="#203b4b" font-size="14" font-weight="400" text-anchor="middle" x="860.0" y="328">[-1.33, 1.11]</text><text fill="#203b4b" font-size="15" font-weight="400" text-anchor="end" x="981.0" y="328">47</text></svg></div><figcaption>点为配对均值，线为 95% 按照片重抽区间。单位为百分点。</figcaption></figure>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">候选恢复</th>
+<th style="text-align:right">候选削弱</th>
+<th style="text-align:right">恢复减对照</th>
+<th style="text-align:right">削弱减对照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">−0.36 ［−2.12，0.94］</td>
+<td style="text-align:right">−0.17 ［−1.44，1.18］</td>
+<td style="text-align:right">−0.35 ［−2.23，1.17］</td>
+<td style="text-align:right">+0.13 ［−1.01，1.32］</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">+0.59 ［−1.85，2.64］</td>
+<td style="text-align:right">−0.28 ［−2.18，1.30］</td>
+<td style="text-align:right">+0.16 ［−1.66，1.84］</td>
+<td style="text-align:right">−0.52 ［−1.57，0.50］</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">+0.38 ［−0.95，1.82］</td>
+<td style="text-align:right">+2.84 ［−1.84，8.56］</td>
+<td style="text-align:right">+0.27 ［−0.80，1.52］</td>
+<td style="text-align:right">+1.97 ［−1.53，5.41］</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">−1.37 ［−3.74，0.60］</td>
+<td style="text-align:right">−3.04 ［−9.17，2.25］</td>
+<td style="text-align:right">+2.46 ［−1.92，8.13］</td>
+<td style="text-align:right">−0.06 ［−1.33，1.11］</td>
+</tr>
+</tbody>
+</table></div>
+<p>候选相对匹配组的 8 个比较，普通 95% 区间和保守区间全部跨零。IDRiD 上，两份主权重平均，整条 E3 换入能恢复 +2.90 ［0.86，5.02］、反向削弱 +2.95 ［1.09，4.84］ 点。32 个候选相对对照的两项只有 −0.10 ［−1.38，1.12］ 和 −0.19 ［−0.88，0.51］ 点。两种来源、两份权重和两个方向上，逐图预测差与实测差的秩相关在 −0.133 到 +0.223 之间。局部评分可以部分重复，却没有证明这组通道能解释整圈误报约束下的收益。也不能由此推出所有通道都无关。</p>
+<details>
+<summary>查看交换前后收益、整条路径对照和局部预测的复核</summary>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">疏 · 原收益</th>
+<th style="text-align:right">换入候选</th>
+<th style="text-align:right">换入对照</th>
+<th style="text-align:right">密 · 原收益</th>
+<th style="text-align:right">换入候选</th>
+<th style="text-align:right">换入对照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">−3.01</td>
+<td style="text-align:right">−3.37</td>
+<td style="text-align:right">−3.02</td>
+<td style="text-align:right">+6.34</td>
+<td style="text-align:right">+6.52</td>
+<td style="text-align:right">+6.65</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">−0.98</td>
+<td style="text-align:right">−0.39</td>
+<td style="text-align:right">−0.55</td>
+<td style="text-align:right">+6.86</td>
+<td style="text-align:right">+7.14</td>
+<td style="text-align:right">+6.62</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">−3.31</td>
+<td style="text-align:right">−2.93</td>
+<td style="text-align:right">−3.21</td>
+<td style="text-align:right">+5.87</td>
+<td style="text-align:right">+3.03</td>
+<td style="text-align:right">+5.00</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">+0.14</td>
+<td style="text-align:right">−1.23</td>
+<td style="text-align:right">−3.68</td>
+<td style="text-align:right">+4.55</td>
+<td style="text-align:right">+7.59</td>
+<td style="text-align:right">+7.53</td>
+</tr>
+</tbody>
+</table></div>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">控制组恢复</th>
+<th style="text-align:right">全 E3 恢复</th>
+<th style="text-align:right">控制组削弱</th>
+<th style="text-align:right">全 E3 削弱</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">−0.01 ［−0.74，0.71］</td>
+<td style="text-align:right">+1.95 ［−0.69，4.46］</td>
+<td style="text-align:right">−0.31 ［−1.21，0.54］</td>
+<td style="text-align:right">+5.02 ［2.51，7.68］</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">+0.43 ［−0.73，1.55］</td>
+<td style="text-align:right">+3.84 ［1.30，6.44］</td>
+<td style="text-align:right">+0.24 ［−1.66，1.89］</td>
+<td style="text-align:right">+0.87 ［−1.67，3.37］</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">+0.10 ［−0.69，0.91］</td>
+<td style="text-align:right">+3.43 ［−2.55，10.72］</td>
+<td style="text-align:right">+0.87 ［−2.35，5.94］</td>
+<td style="text-align:right">+5.26 ［−2.73，13.53］</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">−3.83 ［−9.25，−0.21］</td>
+<td style="text-align:right">−0.21 ［−3.61，2.80］</td>
+<td style="text-align:right">−2.98 ［−9.05，2.04］</td>
+<td style="text-align:right">+5.61 ［−2.81，14.46］</td>
+</tr>
+</tbody>
+</table></div>
+<p>局部预测按候选减对照计算，单位是 logit，受试照片没有用于重选该组通道。右侧的 <i>ρ</i> 是预测差和实测 D1 效果差的逐图 Spearman 相关。只在有方向的照片上计算。局部梯度使用较小视野且没有做逐窗等强度缩短，统计关联不能代替真正换入网络的结果。</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>受试来源 · 权重</th>
+<th style="text-align:right">图数</th>
+<th style="text-align:right">预估恢复差</th>
+<th style="text-align:right">对实际恢复差的 ρ</th>
+<th style="text-align:right">预估削弱差</th>
+<th style="text-align:right">对实际削弱差的 ρ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">72</td>
+<td style="text-align:right">+0.042</td>
+<td style="text-align:right">−0.080</td>
+<td style="text-align:right">+0.144</td>
+<td style="text-align:right">+0.152</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">72</td>
+<td style="text-align:right">+0.077</td>
+<td style="text-align:right">+0.223</td>
+<td style="text-align:right">+0.183</td>
+<td style="text-align:right">+0.142</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">43</td>
+<td style="text-align:right">+0.058</td>
+<td style="text-align:right">+0.162</td>
+<td style="text-align:right">+0.228</td>
+<td style="text-align:right">−0.133</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">43</td>
+<td style="text-align:right">+0.022</td>
+<td style="text-align:right">−0.025</td>
+<td style="text-align:right">+0.266</td>
+<td style="text-align:right">+0.041</td>
+</tr>
+</tbody>
+</table></div>
+<p>八项保守区间另用同一批按图重抽样分布的 0.3125% 与 99.6875% 分位数，覆盖两种权重、两种来源和两个方向上的候选减对照。它不校正其他已做过的探索。</p>
+</details>
+<h2>核验与解释边界</h2>
+<p>只凭跨权重重复的组均方向，可以说现象在这批照片上重现。保持其他路径不变，双向交换特征，并与同幅度错位对照相减，才能把现象进一步定位到某个接口的某类变化。混合特征和间距时可能产生自然推理中很少出现的中间状态。即使支持一条通路，也不能据此认定某个卷积核是唯一原因，或直接推导临床部署规则。</p>
+<p><strong>复跑差异。</strong> 相对上次 L4 的 I27、M27 普通倍率，在 726 行逐图端点中有 3 行 D1 不同，分组平均收益最大绝对偏移为 0.0451 点。差异图和参照图上的完整 16 条件代码重放和切换 OpenCV 版本均复现本轮结果，跨次差异没有查明。同一次运行内，绿色实验的 690 行基准和普通倍率推理一致。再次核对 H2，968 行端点中有 2 行 D1 与旧记录不同，均在 M27 的 IDRiD，平均环境差偏移 0.011 点。所有效应使用本次同实例的配对值。重新从点分数和图内阈值计数，29,095 行条件记录通过检查，四组候选和对照也由逐图筛选读数独立重建。</p>
+<p><strong>探索和复验的先后。</strong> 三倍率、两套主权重的 E3 干预、跨来源通道筛选、匹配对照、H2 端点和三条路径在本次推理前确定。U2 的进一步拆分依据上次结果追加。非负检验、剩余表征分解和换权重复验分别记录了触发原因。复验换的是模型权重，未更换研究人群。</p>
+<hr><h4 class="kicker2">附篇　/　普通倍率与位置干预</h4><figure><h4>按照片平均的命中率变化</h4><div class="plot"><svg role="img" viewBox="0 0 916 280" xmlns="http://www.w3.org/2000/svg"><title>按照片平均的命中率变化</title><line stroke="#dce6ea" stroke-width="1" x1="185.0" x2="185.0" y1="25" y2="246"></line><text fill="#506875" font-size="14" font-weight="480" text-anchor="middle" x="185.0" y="269">-15</text><line stroke="#dce6ea" stroke-width="1" x1="249.57142857142856" x2="249.57142857142856" y1="25" y2="246"></line><text fill="#506875" font-size="14" font-weight="480" text-anchor="middle" x="249.57142857142856" y="269">-10</text><line stroke="#dce6ea" stroke-width="1" x1="314.1428571428571" x2="314.1428571428571" y1="25" y2="246"></line><text fill="#506875" font-size="14" font-weight="480" text-anchor="middle" x="314.1428571428571" y="269">-5</text><line stroke="#69808b" stroke-width="1.5" x1="378.7142857142857" x2="378.7142857142857" y1="25" y2="246"></line><text fill="#506875" font-size="14" font-weight="480" text-anchor="middle" x="378.7142857142857" y="269">0</text><line stroke="#dce6ea" stroke-width="1" x1="443.2857142857143" x2="443.2857142857143" y1="25" y2="246"></line><text fill="#506875" font-size="14" font-weight="480" text-anchor="middle" x="443.2857142857143" y="269">5</text><line stroke="#dce6ea" stroke-width="1" x1="507.85714285714283" x2="507.85714285714283" y1="25" y2="246"></line><text fill="#506875" font-size="14" font-weight="480" text-anchor="middle" x="507.85714285714283" y="269">10</text><line stroke="#dce6ea" stroke-width="1" x1="572.4285714285714" x2="572.4285714285714" y1="25" y2="246"></line><text fill="#506875" font-size="14" font-weight="480" text-anchor="middle" x="572.4285714285714" y="269">15</text><line stroke="#dce6ea" stroke-width="1" x1="637.0" x2="637.0" y1="25" y2="246"></line><text fill="#506875" font-size="14" font-weight="480" text-anchor="middle" x="637.0" y="269">20</text><text fill="#5d707c" font-size="14" font-weight="480" text-anchor="end" x="905" y="16">百分点   [95% 区间]</text><text fill="#17384b" font-size="16" font-weight="700" text-anchor="start" x="5" y="30">1× → 1.5×</text><text fill="#165e83" font-size="15" font-weight="480" text-anchor="start" x="19" y="69">IDRiD</text><path d="M442.3911088861738 64H557.2512304169788M442.3911088861738 59v10M557.2512304169788 59v10" fill="none" stroke="#165e83" stroke-width="2.4"></path><circle cx="497.9803538120818" cy="64" fill="#165e83" r="6" stroke="white" stroke-width="1.5"></circle><text fill="#165e83" font-size="16" font-weight="720" text-anchor="end" x="729" y="69">+9.24</text><text fill="#365263" font-size="15" font-weight="480" text-anchor="end" x="905" y="69">[4.93, 13.82]</text><text fill="#a24b18" font-size="15" font-weight="480" text-anchor="start" x="19" y="107">MAPLES</text><path d="M426.27357818126677 102H604.1123043932232M426.27357818126677 97v10M604.1123043932232 97v10" fill="none" stroke="#a24b18" stroke-width="2.4"></path><circle cx="511.05382247286184" cy="102" fill="#a24b18" r="6" stroke="white" stroke-width="1.5"></circle><text fill="#a24b18" font-size="16" font-weight="720" text-anchor="end" x="729" y="107">+10.25</text><text fill="#365263" font-size="15" font-weight="480" text-anchor="end" x="905" y="107">[3.68, 17.45]</text><text fill="#17384b" font-size="16" font-weight="700" text-anchor="start" x="5" y="145">1.5× → 2.25×</text><text fill="#165e83" font-size="15" font-weight="480" text-anchor="start" x="19" y="184">IDRiD</text><path d="M244.46636823381698 179H350.79620698792587M244.46636823381698 174v10M350.79620698792587 174v10" fill="none" stroke="#165e83" stroke-width="2.4"></path><circle cx="296.9708802461041" cy="179" fill="#165e83" r="6" stroke="white" stroke-width="1.5"></circle><text fill="#165e83" font-size="16" font-weight="720" text-anchor="end" x="729" y="184">−6.33</text><text fill="#365263" font-size="15" font-weight="480" text-anchor="end" x="905" y="184">[−10.40, −2.16]</text><text fill="#a24b18" font-size="15" font-weight="480" text-anchor="start" x="19" y="222">MAPLES</text><path d="M259.0974277523586 217H389.2862609285967M259.0974277523586 212v10M389.2862609285967 212v10" fill="none" stroke="#a24b18" stroke-width="2.4"></path><circle cx="326.2972937116082" cy="217" fill="#a24b18" r="6" stroke="white" stroke-width="1.5"></circle><text fill="#a24b18" font-size="16" font-weight="720" text-anchor="end" x="729" y="222">−4.06</text><text fill="#365263" font-size="15" font-weight="480" text-anchor="end" x="905" y="222">[−9.26, 0.82]</text></svg></div><figcaption>五份冻结权重 · IDRiD 74 张，MAPLES 47 张。圆点为均值，横线为 95% 按图重抽样区间。</figcaption></figure><h2 id="ordinary">C　稳定的是哪一种现象？</h2>
+<p>用完全相同的原图视野，在 1×、1.5×、2.25× 三个倍率分别推理。第一步是 1× 到 1.5×，第二步是 1.5× 到 2.25×。以下分数按百分数列出，变化用百分点。先在同一张图上平均五份权重的评分，再跨图平均。</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th style="text-align:right">图数</th>
+<th style="text-align:right">1×</th>
+<th style="text-align:right">1.5×</th>
+<th style="text-align:right">2.25×</th>
+<th style="text-align:right">第一步</th>
+<th style="text-align:right">第二步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD</td>
+<td style="text-align:right">74</td>
+<td style="text-align:right">39.15</td>
+<td style="text-align:right">48.39</td>
+<td style="text-align:right">42.06</td>
+<td style="text-align:right">+9.24 ［4.93，13.82］</td>
+<td style="text-align:right">−6.33 ［−10.40，−2.16］</td>
+</tr>
+<tr>
+<td>MAPLES</td>
+<td style="text-align:right">47</td>
+<td style="text-align:right">52.78</td>
+<td style="text-align:right">63.03</td>
+<td style="text-align:right">58.97</td>
+<td style="text-align:right">+10.25 ［3.68，17.45］</td>
+<td style="text-align:right">−4.06 ［−9.26，0.82］</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>第一步的组均改善经得起换权重。</strong> 十个来源与权重组合的均值都为正。九组的 95% 区间完全在零以上，I29 在 MAPLES 例外，其估计为 +9.43 ［−0.19，19.38］。五权重均值在 IDRiD 上有 49 张上升、6 张不变、19 张下降，在 MAPLES 上有 21 张上升、17 张不变、9 张下降。</p>
+<p><strong>第二步的回落在 IDRiD 上更稳定。</strong> 五份权重在 IDRiD 的区间均低于零。MAPLES 的均值也都下降，但只有 I27、I28 两份权重的区间低于零，M28 的均值仅下降 0.29 点。对 2.25× 和 1× 直接比较，两种来源的区间均跨零，在 IDRiD，证据支持相对于 1.5× 的回落。</p>
+<p>同一张照片在五份权重下是否都沿相同方向变化？</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th style="text-align:right">第一步全升</th>
+<th style="text-align:right">第一步全降</th>
+<th style="text-align:right">第二步全降</th>
+<th style="text-align:right">两步均符合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD</td>
+<td style="text-align:right">31/74</td>
+<td style="text-align:right">4/74</td>
+<td style="text-align:right">28/74</td>
+<td style="text-align:right">9/74</td>
+</tr>
+<tr>
+<td>MAPLES</td>
+<td style="text-align:right">11/47</td>
+<td style="text-align:right">2/47</td>
+<td style="text-align:right">3/47</td>
+<td style="text-align:right">1/47</td>
+</tr>
+</tbody>
+</table></div>
+<p>表中“全升”和“全降”均严格要求五份权重同向，任一持平就不算。“两步均符合”要求同一张图五份权重都先升后降。MAPLES 只有 1 张满足这个条件。图内目标少时，D1 只能取少数离散值，持平尤其多。</p>
+<details>
+<summary>查看十组单模型结果和敏感性检查</summary>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">第一步</th>
+<th style="text-align:right">升 / 平 / 降</th>
+<th style="text-align:right">第二步</th>
+<th style="text-align:right">升 / 平 / 降</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">+10.12 ［5.27，15.24］</td>
+<td style="text-align:right">47 / 11 / 16</td>
+<td style="text-align:right">−8.50 ［−13.33，−3.73］</td>
+<td style="text-align:right">17 / 10 / 47</td>
+</tr>
+<tr>
+<td>IDRiD · I28</td>
+<td style="text-align:right">+10.89 ［5.93，16.11］</td>
+<td style="text-align:right">48 / 13 / 13</td>
+<td style="text-align:right">−6.33 ［−11.48，−1.10］</td>
+<td style="text-align:right">14 / 17 / 43</td>
+</tr>
+<tr>
+<td>IDRiD · I29</td>
+<td style="text-align:right">+10.65 ［6.17，15.26］</td>
+<td style="text-align:right">47 / 16 / 11</td>
+<td style="text-align:right">−5.68 ［−10.14，−1.19］</td>
+<td style="text-align:right">18 / 18 / 38</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">+6.71 ［2.28，11.68］</td>
+<td style="text-align:right">37 / 16 / 21</td>
+<td style="text-align:right">−5.08 ［−9.40，−0.71］</td>
+<td style="text-align:right">19 / 13 / 42</td>
+</tr>
+<tr>
+<td>IDRiD · M28</td>
+<td style="text-align:right">+7.81 ［3.07，12.88］</td>
+<td style="text-align:right">42 / 20 / 12</td>
+<td style="text-align:right">−6.06 ［−9.96，−2.24］</td>
+<td style="text-align:right">17 / 13 / 44</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">+11.96 ［4.49，20.49］</td>
+<td style="text-align:right">18 / 24 / 5</td>
+<td style="text-align:right">−8.01 ［−16.14，−1.04］</td>
+<td style="text-align:right">5 / 31 / 11</td>
+</tr>
+<tr>
+<td>MAPLES · I28</td>
+<td style="text-align:right">+10.66 ［2.76，19.62］</td>
+<td style="text-align:right">15 / 26 / 6</td>
+<td style="text-align:right">−7.31 ［−15.64，−0.34］</td>
+<td style="text-align:right">8 / 29 / 10</td>
+</tr>
+<tr>
+<td>MAPLES · I29</td>
+<td style="text-align:right">+9.43 ［−0.19，19.38］</td>
+<td style="text-align:right">17 / 23 / 7</td>
+<td style="text-align:right">−3.22 ［−9.74，2.59］</td>
+<td style="text-align:right">7 / 30 / 10</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">+9.55 ［3.81，15.96］</td>
+<td style="text-align:right">18 / 26 / 3</td>
+<td style="text-align:right">−1.45 ［−9.37，6.09］</td>
+<td style="text-align:right">9 / 26 / 12</td>
+</tr>
+<tr>
+<td>MAPLES · M28</td>
+<td style="text-align:right">+9.64 ［0.81，18.65］</td>
+<td style="text-align:right">19 / 23 / 5</td>
+<td style="text-align:right">−0.29 ［−6.74，6.05］</td>
+<td style="text-align:right">8 / 28 / 11</td>
+</tr>
+</tbody>
+</table></div>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>口径</th>
+<th style="text-align:right">IDRiD 第一步</th>
+<th style="text-align:right">IDRiD 第二步</th>
+<th style="text-align:right">MAPLES 第一步</th>
+<th style="text-align:right">MAPLES 第二步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D0 · 仅中心</td>
+<td style="text-align:right">+7.68 ［3.91，11.89］</td>
+<td style="text-align:right">−7.57 ［−10.52，−4.75］</td>
+<td style="text-align:right">+7.51 ［0.18，15.35］</td>
+<td style="text-align:right">−2.24 ［−6.85，2.27］</td>
+</tr>
+<tr>
+<td>D1 · 5‰</td>
+<td style="text-align:right">+9.36 ［5.82，13.34］</td>
+<td style="text-align:right">−5.81 ［−9.23，−2.54］</td>
+<td style="text-align:right">+7.90 ［0.89，15.21］</td>
+<td style="text-align:right">−0.39 ［−5.71，4.96］</td>
+</tr>
+<tr>
+<td>D1 · 30‰</td>
+<td style="text-align:right">+8.61 ［4.66，12.63］</td>
+<td style="text-align:right">−6.65 ［−11.02，−2.29］</td>
+<td style="text-align:right">+10.15 ［3.68，17.35］</td>
+<td style="text-align:right">−1.39 ［−6.69，3.75］</td>
+</tr>
+<tr>
+<td>D1 · 每图至少五点</td>
+<td style="text-align:right">+8.63 ［4.35，13.14］</td>
+<td style="text-align:right">−6.28 ［−10.36，−1.99］</td>
+<td style="text-align:right">+11.99 ［4.14，20.34］</td>
+<td style="text-align:right">−2.72 ［−8.52，3.09］</td>
+</tr>
+<tr>
+<td>D1 · 定向点</td>
+<td style="text-align:right">+10.20 ［5.81，14.84］</td>
+<td style="text-align:right">−8.26 ［−12.28，−4.38］</td>
+<td style="text-align:right">+14.14 ［6.73，22.02］</td>
+<td style="text-align:right">−8.08 ［−14.47，−2.18］</td>
+</tr>
+<tr>
+<td>D1 · 固定阈值 0.5</td>
+<td style="text-align:right">+5.02 ［0.56，9.51］</td>
+<td style="text-align:right">−10.00 ［−13.67，−6.30］</td>
+<td style="text-align:right">+11.93 ［4.24，20.16］</td>
+<td style="text-align:right">−6.72 ［−13.80，0.07］</td>
+</tr>
+</tbody>
+</table></div>
+<p>去掉定位容差或收紧、放宽背景误报预算，第一步的组均改善仍在。要求每张照片至少有 5 个合格点后还剩 68 张 IDRiD 和 26 张 MAPLES。定向点来自 72 张 IDRiD 和 43 张 MAPLES。限制到这些点后，MAPLES 的第二步下降区间低于零。该子集有方向和空间分离要求，不能替代全体目标。固定阈值 0.5 时误报不再匹配。</p>
+</details>
+<h3>第二步为什么会少命中？</h3>
+<p>在每张图内，把目标点周围五格中的最高分记为 <i>p</i>，把环区背景临界值记为 <i>b</i>。命中由 <i>p&gt;b</i> 决定。在两次推理间只交换 <i>p</i> 或 <i>b</i>，将两种交换顺序的作用取平均，就能分开看峰分和界值各改变了多少次命中。</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th style="text-align:right">第一步 · 峰分</th>
+<th style="text-align:right">第一步 · 界值</th>
+<th style="text-align:right">第二步 · 峰分</th>
+<th style="text-align:right">第二步 · 界值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD</td>
+<td style="text-align:right">+5.67 ［1.06，10.33］</td>
+<td style="text-align:right">+3.57 ［1.96，5.14］</td>
+<td style="text-align:right">−12.56 ［−16.76，−8.34］</td>
+<td style="text-align:right">+6.23 ［4.95，7.61］</td>
+</tr>
+<tr>
+<td>MAPLES</td>
+<td style="text-align:right">+9.37 ［2.04，17.21］</td>
+<td style="text-align:right">+0.88 ［−1.23，3.02］</td>
+<td style="text-align:right">−6.65 ［−12.28，−1.49］</td>
+<td style="text-align:right">+2.59 ［0.72，4.87］</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 IDRiD 的第二步，目标峰分变化对应 <strong>−12.56</strong> 点，界值变化抵消 <strong>+6.23</strong> 点，净效应 <strong>−6.33</strong> 点。换一个角度看，相对 1.5× 新找回 6.26 点、丢失 12.59 点。由此可以排除“界值变严导致组均回落”这一单独解释。这里分解的是计分过程。交叉套用的界值不保证满足误报预算，也没有解释网络内部为什么把峰分降低。</p>
+<h2 id="g">B　绿色响应能帮助第一次放大，为什么继续放大还会失分？</h2>
+<h3>先在同一倍率撤去或接回绿色响应</h3>
+<p>在预选点用两侧亮度估计局部绿色明暗差，只改输入的绿色平面。固定同一个倍率，分别送入原图与擦除图。E3 是第三次池化之后、第四次池化之前的 256 通道编码输出。这里只换它直接送入解码器的跳接，其他跳接和瓶颈保持接收方的值。</p>
+<ul>
+<li><strong>撤去效应</strong>是原本的倍率收益减去仅撤去 E3 绿色响应后的倍率收益。</li>
+<li><strong>接回效应</strong>是擦除后只接回 E3 绿色响应时的倍率收益，减去完全擦除时的倍率收益。</li>
+</ul>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">第一步 · 撤去效应</th>
+<th style="text-align:right">第一步 · 接回效应</th>
+<th style="text-align:right">第二步 · 撤去效应</th>
+<th style="text-align:right">第二步 · 接回效应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">+10.06 ［5.47，15.29］</td>
+<td style="text-align:right">+9.88 ［6.42，14.02］</td>
+<td style="text-align:right">+5.44 ［0.33，10.23］</td>
+<td style="text-align:right">+7.36 ［3.35，11.60］</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">+8.96 ［5.21，13.38］</td>
+<td style="text-align:right">+6.50 ［3.07，10.51］</td>
+<td style="text-align:right">+7.92 ［3.13，13.13］</td>
+<td style="text-align:right">+3.97 ［−1.18，9.05］</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">+18.91 ［7.86，30.27］</td>
+<td style="text-align:right">+1.68 ［−11.73，14.48］</td>
+<td style="text-align:right">−2.64 ［−13.51，7.54］</td>
+<td style="text-align:right">+12.66 ［−2.36，27.83］</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">+17.81 ［7.03，28.49］</td>
+<td style="text-align:right">+11.97 ［1.12，23.15］</td>
+<td style="text-align:right">+0.14 ［−8.95，9.27］</td>
+<td style="text-align:right">+8.08 ［−3.95，20.41］</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一次放大，四组的撤去效应都为正且区间不跨零。IDRiD 的两套权重也能通过单独接回 E3 恢复收益。MAPLES 上，I27 的接回效应不确定，M27 为正。这一步支持 E3 传递了一部分有用的绿色信息。</p>
+<p>再看第二步。下表在图内平均两份主权重，前两列表示在该倍率下撤去绿色响应损失多少命中，后两列则比较两个倍率。</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th style="text-align:right">1.5× 撤去损失</th>
+<th style="text-align:right">2.25× 撤去损失</th>
+<th style="text-align:right">第二步 · 原状</th>
+<th style="text-align:right">第二步 · 撤去后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD</td>
+<td style="text-align:right">+15.55 ［11.46，20.07］</td>
+<td style="text-align:right">+22.23 ［17.91，26.91］</td>
+<td style="text-align:right">−8.02 ［−11.74，−4.22］</td>
+<td style="text-align:right">−14.70 ［−18.42，−11.20］</td>
+</tr>
+<tr>
+<td>MAPLES</td>
+<td style="text-align:right">+32.49 ［24.17，41.46］</td>
+<td style="text-align:right">+31.25 ［21.12，41.63］</td>
+<td style="text-align:right">−8.19 ［−14.76，−1.85］</td>
+<td style="text-align:right">−6.94 ［−12.69，−1.32］</td>
+</tr>
+</tbody>
+</table></div>
+<p>IDRiD 上，撤去绿色响应在 2.25× 造成的损失更大。第二步原本下降 8.02 点，撤去后下降 14.70 点，两者相差 +6.68 ［3.26，10.28］ 点。该路径对冲了部分回落。MAPLES 的对应差为 −1.25 ［−8.77，5.98］ 点，无法确认同样的补偿。</p>
+<h3>再把较低倍率的响应转给高倍，反向也做</h3>
+<p>保持接收端其他路径不动，在两个 E3 网格上用余弦基对齐共同频带。1.5× 的信号送入 2.25× 时保留高倍独有的高频，反向只取共同频带。<strong>高倍恢复</strong>为替换后减替换前的高倍命中，<strong>低倍削弱</strong>为替换前减替换后的低倍命中。如果 2.25× 的回落主要因为 E3 丢失了有用的局部绿色响应，两个方向都应为正。等强度对照把相同改变量沿通道轴循环移 128 位。</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">高倍恢复</th>
+<th style="text-align:right">低倍削弱</th>
+<th style="text-align:right">恢复减错位对照</th>
+<th style="text-align:right">削弱减错位对照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">−3.69 ［−5.71，−1.79］</td>
+<td style="text-align:right">−1.25 ［−2.50，−0.08］</td>
+<td style="text-align:right">−4.50 ［−6.94，−2.33］</td>
+<td style="text-align:right">−1.40 ［−2.96，0.10］</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">−5.02 ［−8.55，−2.36］</td>
+<td style="text-align:right">+0.60 ［−1.38，2.62］</td>
+<td style="text-align:right">−5.73 ［−7.89，−3.70］</td>
+<td style="text-align:right">+0.71 ［−1.28，2.81］</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">−5.52 ［−11.63，−0.87］</td>
+<td style="text-align:right">+1.45 ［−6.07，9.05］</td>
+<td style="text-align:right">−6.69 ［−13.18，−1.55］</td>
+<td style="text-align:right">+3.49 ［−1.92，9.98］</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">−3.01 ［−6.15，−0.39］</td>
+<td style="text-align:right">−0.12 ［−2.40，2.25］</td>
+<td style="text-align:right">−3.78 ［−7.25，−0.83］</td>
+<td style="text-align:right">−1.94 ［−6.12，1.71］</td>
+</tr>
+</tbody>
+</table></div>
+<p>只换绿色响应时，四组高倍端都进一步下降。原构造会让约 29% 的有效窗口激活元素低于 ReLU 的自然下界，因此做了非负复查。把负值截为零后逐窗口匹配真实改动与错位改动的范数，再对全环重新计分。</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">高倍恢复</th>
+<th style="text-align:right">低倍削弱</th>
+<th style="text-align:right">恢复减错位对照</th>
+<th style="text-align:right">削弱减错位对照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">−2.90 ［−4.76，−1.14］</td>
+<td style="text-align:right">−0.01 ［−0.99，0.93］</td>
+<td style="text-align:right">−2.22 ［−3.96，−0.59］</td>
+<td style="text-align:right">−2.98 ［−6.27，−0.85］</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">−3.60 ［−7.08，−1.03］</td>
+<td style="text-align:right">+2.05 ［0.13，4.03］</td>
+<td style="text-align:right">−2.42 ［−3.91，−1.03］</td>
+<td style="text-align:right">−0.41 ［−2.39，1.39］</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">−4.17 ［−9.98，−0.19］</td>
+<td style="text-align:right">+2.23 ［−5.43，9.98］</td>
+<td style="text-align:right">−4.26 ［−10.47，0.00］</td>
+<td style="text-align:right">+0.31 ［−3.26，3.68］</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">−3.01 ［−6.15，−0.39］</td>
+<td style="text-align:right">+4.44 ［0.39，10.25］</td>
+<td style="text-align:right">−2.23 ［−5.01，−0.04］</td>
+<td style="text-align:right">+1.03 ［−3.39，6.84］</td>
+</tr>
+</tbody>
+</table></div>
+<p>截断后四组的高倍恢复量仍全为负。图内平均两份权重，IDRiD 为 −3.25 ［−5.27，−1.52］，MAPLES 为 −3.59 ［−6.72，−1.09］。在 IDRiD，低倍端的反向操作也没有稳定地比通道错位更能削弱检出。因此，把高倍回落解释为这份绿色响应单独变弱，与双向检验不符。</p>
+<p>对 E3 的<strong>整个共同频带</strong>进行交换时，原构造的高倍恢复量为 +4.83 ［2.20，7.59］ 和 +5.18 ［0.67，10.32］。加上非负约束后，两组恢复量分别为 +2.33 ［−0.06，4.80］ 和 +4.70 ［−0.02，10.10］。两个区间都略跨零。反向削弱则分别为 +9.88 ［7.38，12.57］ 和 +8.17 ［1.99，15.07］。双向证据强度不对称，不能只报更好的一组。</p>
+<h3>同样在 E3 内，哪一部分真正改变回落？</h3>
+<p>看到整体交换和绿色响应交换的结果不同后，追加同窗分解。把每种倍率的 E3 写成 <i>A=E+G</i>。<i>E</i> 是擦除指定局部绿色明暗差后仍然存在的 E3 激活，<i>G</i> 是原激活减去这份激活。<i>E</i> 中仍有其他颜色、未被擦除的血管结构和周围组织的信息，不能简单称为背景。下列结果对每个组合都做相同的非负截断。</p>
+<p><strong>高倍端恢复量</strong></p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">只换 G</th>
+<th style="text-align:right">只换 E</th>
+<th style="text-align:right">两者都换</th>
+<th style="text-align:right">两项交互</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">−3.29 ［−5.27，−1.38］</td>
+<td style="text-align:right">+7.54 ［4.25，11.41］</td>
+<td style="text-align:right">+3.36 ［0.70，6.14］</td>
+<td style="text-align:right">−0.88 ［−4.60，1.89］</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">−3.83 ［−7.33，−1.22］</td>
+<td style="text-align:right">+5.04 ［2.46，7.84］</td>
+<td style="text-align:right">+1.30 ［−1.69，4.24］</td>
+<td style="text-align:right">+0.09 ［−3.31，4.14］</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">−5.33 ［−11.43，−0.68］</td>
+<td style="text-align:right">+6.20 ［1.16，12.79］</td>
+<td style="text-align:right">+8.82 ［2.33，16.67］</td>
+<td style="text-align:right">+7.95 ［1.07，15.99］</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">−3.01 ［−6.15，−0.39］</td>
+<td style="text-align:right">+2.95 ［−3.41，10.08］</td>
+<td style="text-align:right">+0.58 ［−5.48，7.61］</td>
+<td style="text-align:right">+0.64 ［−2.95，4.01］</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>低倍端削弱量</strong></p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">只换 G</th>
+<th style="text-align:right">只换 E</th>
+<th style="text-align:right">两者都换</th>
+<th style="text-align:right">两项交互</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">+0.53 ［−0.52，1.54］</td>
+<td style="text-align:right">+10.22 ［6.77，14.19］</td>
+<td style="text-align:right">+9.26 ［5.88，13.19］</td>
+<td style="text-align:right">−1.49 ［−3.45，0.43］</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">+2.59 ［0.46，4.77］</td>
+<td style="text-align:right">+9.03 ［6.57，11.63］</td>
+<td style="text-align:right">+10.50 ［7.79，13.31］</td>
+<td style="text-align:right">−1.12 ［−3.20，0.91］</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">+5.33 ［−3.68，14.79］</td>
+<td style="text-align:right">+5.62 ［−2.71，14.05］</td>
+<td style="text-align:right">+5.83 ［−3.20，15.14］</td>
+<td style="text-align:right">−5.12 ［−13.62，3.14］</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">+4.50 ［0.35，10.27］</td>
+<td style="text-align:right">+7.19 ［3.12，11.98］</td>
+<td style="text-align:right">+10.50 ［4.15，18.29］</td>
+<td style="text-align:right">−1.18 ［−6.36，5.17］</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 IDRiD 上，保持高倍自己的 <i>G</i>，只送入低倍的 <i>E</i>，两份主权重按图平均能恢复 +6.29 ［4.02，8.81］ 点。反向操作使低倍损失 +9.63 ［7.30，12.13］ 点。只换 <i>G</i> 的方向相反。两种效应放在一起，部分相互抵消，这解释了为什么整条 E3 的恢复量较小。</p>
+<p>最有区分力的是<strong>空间对齐</strong>。把每张特征图的改变量拆成均值和去均值后的空间变化。只改均值，高倍端只变 −0.06 点。改空间项，增加 +6.23 点。两种改动的自然幅度差别很大，均值项在两份权重下只占改变量平方和的 0.81% 和 0.94%，所以还要比较等强度的位置对照。</p>
+<p>在 IDRiD，位置对齐比同强度的错位操作多恢复 +7.42 ［5.26，9.73］ 点，反向多削弱 +5.32 ［3.37，7.57］ 点。两份主权重分别同向。只换 <i>E</i> 时，高倍端峰分的改变带来 +8.55 点，临界值变化抵消了其中一部分（−2.26 点）。这将部分失分定位到送进解码器的、与具体位置有关的 E3 激活。它没有区分这些位置上是血管形状、周边组织还是其他特征。</p>
+<p>MAPLES 上两模型平均的对齐优势为 +4.37 ［−0.67，9.61］ 和 −0.55 ［−4.13，2.67］ 点。两项区间都跨零，而且反向的均值没有显示对齐更好。</p>
+<details>
+<summary>展开查看按通道拆分均值与空间变化、错位对照和跨界值过程</summary>
+<p>每个通道的 <i>E</i> 改变量拆成全窗常数和去均值后的空间项。对齐组和错位组逐窗匹配截断后的实际改动强度。错位组把空间改变量在横、纵两维各循环移半窗，未改变通道编号。错位本身会损伤预测，必须同时检查对齐组相对原状态的绝对效果。</p>
+<p>高倍恢复</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">只换均值</th>
+<th style="text-align:right">只换空间项</th>
+<th style="text-align:right">对齐 · 等强度</th>
+<th style="text-align:right">对齐减错位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">0.00 ［0.00，0.00］</td>
+<td style="text-align:right">+7.54 ［4.25，11.41］</td>
+<td style="text-align:right">+6.95 ［3.79，10.70］</td>
+<td style="text-align:right">+9.82 ［6.37，13.75］</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">−0.12 ［−0.35，0.00］</td>
+<td style="text-align:right">+4.91 ［2.44，7.54］</td>
+<td style="text-align:right">+4.01 ［1.80，6.29］</td>
+<td style="text-align:right">+5.01 ［2.88，7.22］</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">0.00 ［0.00，0.00］</td>
+<td style="text-align:right">+6.20 ［1.16，12.79］</td>
+<td style="text-align:right">+6.20 ［1.16，12.79］</td>
+<td style="text-align:right">+2.71 ［0.00，6.20］</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">0.00 ［0.00，0.00］</td>
+<td style="text-align:right">+2.95 ［−3.41，10.08］</td>
+<td style="text-align:right">+2.95 ［−3.41，10.08］</td>
+<td style="text-align:right">+6.03 ［−3.18，15.50］</td>
+</tr>
+</tbody>
+</table></div>
+<p>低倍削弱</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">只换均值</th>
+<th style="text-align:right">只换空间项</th>
+<th style="text-align:right">对齐 · 等强度</th>
+<th style="text-align:right">对齐减错位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I27</td>
+<td style="text-align:right">+0.12 ［0.00，0.35］</td>
+<td style="text-align:right">+9.99 ［6.54，13.96］</td>
+<td style="text-align:right">+8.01 ［4.88，11.76］</td>
+<td style="text-align:right">+7.12 ［4.04，10.82］</td>
+</tr>
+<tr>
+<td>IDRiD · M27</td>
+<td style="text-align:right">+0.12 ［−0.23，0.58］</td>
+<td style="text-align:right">+9.03 ［6.57，11.63］</td>
+<td style="text-align:right">+6.43 ［4.36，8.70］</td>
+<td style="text-align:right">+3.53 ［1.56，5.65］</td>
+</tr>
+<tr>
+<td>MAPLES · I27</td>
+<td style="text-align:right">0.00 ［0.00，0.00］</td>
+<td style="text-align:right">+5.33 ［−3.00，13.76］</td>
+<td style="text-align:right">+4.26 ［−3.88，12.40］</td>
+<td style="text-align:right">−2.11 ［−8.43，2.95］</td>
+</tr>
+<tr>
+<td>MAPLES · M27</td>
+<td style="text-align:right">+0.78 ［0.00，2.33］</td>
+<td style="text-align:right">+8.35 ［3.95，13.55］</td>
+<td style="text-align:right">+4.53 ［1.07，8.68］</td>
+<td style="text-align:right">+1.01 ［−2.79，4.81］</td>
+</tr>
+</tbody>
+</table></div>
+<p>下表在同图内平均两份主权重。G 项、E 项按两种交换顺序平均，两者之和为整条共同频带的作用。最后两列分解的是从原激活出发只换 E 的作用。</p>
+<p>高倍恢复</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th style="text-align:right">G 项</th>
+<th style="text-align:right">E 项</th>
+<th style="text-align:right">E 的均值项</th>
+<th style="text-align:right">E 的空间项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD</td>
+<td style="text-align:right">−3.76 ［−5.67，−2.17］</td>
+<td style="text-align:right">+6.09 ［3.88，8.56］</td>
+<td style="text-align:right">+0.00 ［−0.14，0.18］</td>
+<td style="text-align:right">+6.29 ［4.02，8.79］</td>
+</tr>
+<tr>
+<td>MAPLES</td>
+<td style="text-align:right">−2.02 ［−4.38，0.36］</td>
+<td style="text-align:right">+6.72 ［2.33，11.60］</td>
+<td style="text-align:right">0.00 ［0.00，0.00］</td>
+<td style="text-align:right">+4.57 ［−0.06，9.79］</td>
+</tr>
+</tbody>
+</table></div>
+<p>低倍削弱</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th style="text-align:right">G 项</th>
+<th style="text-align:right">E 项</th>
+<th style="text-align:right">E 的均值项</th>
+<th style="text-align:right">E 的空间项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD</td>
+<td style="text-align:right">+0.91 ［−0.27，2.11］</td>
+<td style="text-align:right">+8.97 ［6.76，11.38］</td>
+<td style="text-align:right">+0.12 ［0.00，0.26］</td>
+<td style="text-align:right">+9.51 ［7.21，11.99］</td>
+</tr>
+<tr>
+<td>MAPLES</td>
+<td style="text-align:right">+3.34 ［−1.48，9.27］</td>
+<td style="text-align:right">+4.83 ［1.65，8.22］</td>
+<td style="text-align:right">−0.02 ［−0.80，0.61］</td>
+<td style="text-align:right">+6.43 ［1.57，11.25］</td>
+</tr>
+</tbody>
+</table></div>
+<p>只换 E 的情况下，按目标峰分和背景临界值分别计算命中变化。</p>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th style="text-align:right">恢复 · 峰分</th>
+<th style="text-align:right">恢复 · 界值</th>
+<th style="text-align:right">削弱 · 峰分</th>
+<th style="text-align:right">削弱 · 界值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD</td>
+<td style="text-align:right">+8.55 ［6.38，10.87］</td>
+<td style="text-align:right">−2.26 ［−3.42，−1.01］</td>
+<td style="text-align:right">+19.83 ［16.67，23.04］</td>
+<td style="text-align:right">−10.20 ［−12.00，−8.43］</td>
+</tr>
+<tr>
+<td>MAPLES</td>
+<td style="text-align:right">+6.91 ［2.44，11.95］</td>
+<td style="text-align:right">−2.34 ［−3.99，−0.97］</td>
+<td style="text-align:right">+15.43 ［10.40，20.65］</td>
+<td style="text-align:right">−9.02 ［−13.60，−4.98］</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<h3 id="repeat">把位置干预固定下来，再换三份权重</h3>
+<p>换权重复验在上述发现之后决定。I28、I29、M28 此前参加了普通三倍率推理，但尚未参与这项 E3 交换。仍然采用原有照片、定向点和相同的 16 个条件。avg3 先在每张图内仅平均这三份权重。</p>
+<figure><h4>相同改动强度下，对齐比错位多改变多少？</h4><div class="plot"><svg role="img" viewBox="0 0 916 280" xmlns="http://www.w3.org/2000/svg"><title>相同改动强度下，对齐比错位多改变多少？</title><line stroke="#dce6ea" stroke-width="1" x1="185.0" x2="185.0" y1="25" y2="246"></line><text fill="#506875" font-size="14" font-weight="480" text-anchor="middle" x="185.0" y="269">-15</text><line stroke="#dce6ea" stroke-width="1" x1="249.57142857142856" x2="249.57142857142856" y1="25" y2="246"></line><text fill="#506875" font-size="14" font-weight="480" text-anchor="middle" x="249.57142857142856" y="269">-10</text><line stroke="#dce6ea" stroke-width="1" x1="314.1428571428571" x2="314.1428571428571" y1="25" y2="246"></line><text fill="#506875" font-size="14" font-weight="480" text-anchor="middle" x="314.1428571428571" y="269">-5</text><line stroke="#69808b" stroke-width="1.5" x1="378.7142857142857" x2="378.7142857142857" y1="25" y2="246"></line><text fill="#506875" font-size="14" font-weight="480" text-anchor="middle" x="378.7142857142857" y="269">0</text><line stroke="#dce6ea" stroke-width="1" x1="443.2857142857143" x2="443.2857142857143" y1="25" y2="246"></line><text fill="#506875" font-size="14" font-weight="480" text-anchor="middle" x="443.2857142857143" y="269">5</text><line stroke="#dce6ea" stroke-width="1" x1="507.85714285714283" x2="507.85714285714283" y1="25" y2="246"></line><text fill="#506875" font-size="14" font-weight="480" text-anchor="middle" x="507.85714285714283" y="269">10</text><line stroke="#dce6ea" stroke-width="1" x1="572.4285714285714" x2="572.4285714285714" y1="25" y2="246"></line><text fill="#506875" font-size="14" font-weight="480" text-anchor="middle" x="572.4285714285714" y="269">15</text><line stroke="#dce6ea" stroke-width="1" x1="637.0" x2="637.0" y1="25" y2="246"></line><text fill="#506875" font-size="14" font-weight="480" text-anchor="middle" x="637.0" y="269">20</text><text fill="#5d707c" font-size="14" font-weight="480" text-anchor="end" x="905" y="16">百分点   [95% 区间]</text><text fill="#17384b" font-size="16" font-weight="700" text-anchor="start" x="5" y="30">高倍恢复优势</text><text fill="#165e83" font-size="15" font-weight="480" text-anchor="start" x="19" y="69">IDRiD</text><path d="M458.63540664127896 64H541.7691709927151M458.63540664127896 59v10M541.7691709927151 59v10" fill="none" stroke="#165e83" stroke-width="2.4"></path><circle cx="496.2946089771487" cy="64" fill="#165e83" r="6" stroke="white" stroke-width="1.5"></circle><text fill="#165e83" font-size="16" font-weight="720" text-anchor="end" x="729" y="69">+9.10</text><text fill="#365263" font-size="15" font-weight="480" text-anchor="end" x="905" y="69">[6.19, 12.63]</text><text fill="#a24b18" font-size="15" font-weight="480" text-anchor="start" x="19" y="107">MAPLES</text><path d="M313.30860040800917 102H464.61943457058493M313.30860040800917 97v10M464.61943457058493 97v10" fill="none" stroke="#a24b18" stroke-width="2.4"></path><circle cx="396.97257817855825" cy="102" fill="#a24b18" r="6" stroke="white" stroke-width="1.5"></circle><text fill="#a24b18" font-size="16" font-weight="720" text-anchor="end" x="729" y="107">+1.41</text><text fill="#365263" font-size="15" font-weight="480" text-anchor="end" x="905" y="107">[−5.06, 6.65]</text><text fill="#17384b" font-size="16" font-weight="700" text-anchor="start" x="5" y="145">低倍削弱优势</text><text fill="#165e83" font-size="15" font-weight="480" text-anchor="start" x="19" y="184">IDRiD</text><path d="M406.3460612528665 179H451.50765666144224M406.3460612528665 174v10M451.50765666144224 174v10" fill="none" stroke="#165e83" stroke-width="2.4"></path><circle cx="428.42036960687756" cy="179" fill="#165e83" r="6" stroke="white" stroke-width="1.5"></circle><text fill="#165e83" font-size="16" font-weight="720" text-anchor="end" x="729" y="184">+3.85</text><text fill="#365263" font-size="15" font-weight="480" text-anchor="end" x="905" y="184">[2.14, 5.64]</text><text fill="#a24b18" font-size="15" font-weight="480" text-anchor="start" x="19" y="222">MAPLES</text><path d="M355.18826090948926 217H429.10335856846405M355.18826090948926 212v10M429.10335856846405 212v10" fill="none" stroke="#a24b18" stroke-width="2.4"></path><circle cx="391.311554078996" cy="217" fill="#a24b18" r="6" stroke="white" stroke-width="1.5"></circle><text fill="#a24b18" font-size="16" font-weight="720" text-anchor="end" x="729" y="222">+0.98</text><text fill="#365263" font-size="15" font-weight="480" text-anchor="end" x="905" y="222">[−1.82, 3.90]</text></svg></div><figcaption>只统计 I28、I29、M28 · 定向点所在的 72 张和 43 张照片。圆点为均值，横线为 95% 按图重抽样区间。</figcaption></figure>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">高倍恢复 · E</th>
+<th style="text-align:right">低倍削弱 · E</th>
+<th style="text-align:right">对齐减错位 · 恢复</th>
+<th style="text-align:right">对齐减错位 · 削弱</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I28</td>
+<td style="text-align:right">+8.03 ［4.83，11.84］</td>
+<td style="text-align:right">+10.72 ［7.15，14.73］</td>
+<td style="text-align:right">+10.32 ［6.81，14.34］</td>
+<td style="text-align:right">+4.50 ［2.06，6.97］</td>
+</tr>
+<tr>
+<td>IDRiD · I29</td>
+<td style="text-align:right">+8.55 ［5.36，12.30］</td>
+<td style="text-align:right">+7.34 ［4.72，10.05］</td>
+<td style="text-align:right">+9.56 ［6.38，13.33］</td>
+<td style="text-align:right">+4.73 ［2.43，7.19］</td>
+</tr>
+<tr>
+<td>IDRiD · M28</td>
+<td style="text-align:right">+5.75 ［2.48，9.54］</td>
+<td style="text-align:right">+9.49 ［6.91，12.19］</td>
+<td style="text-align:right">+7.44 ［3.84，11.48］</td>
+<td style="text-align:right">+2.31 ［0.07，4.64］</td>
+</tr>
+<tr>
+<td>IDRiD · avg3</td>
+<td style="text-align:right">+7.45 ［4.74，10.89］</td>
+<td style="text-align:right">+9.18 ［6.95，11.51］</td>
+<td style="text-align:right">+9.10 ［6.19，12.63］</td>
+<td style="text-align:right">+3.85 ［2.14，5.64］</td>
+</tr>
+<tr>
+<td>MAPLES · I28</td>
+<td style="text-align:right">+6.12 ［0.70，12.95］</td>
+<td style="text-align:right">+8.14 ［1.78，15.95］</td>
+<td style="text-align:right">−2.11 ［−10.35，5.14］</td>
+<td style="text-align:right">+1.12 ［−2.91，5.35］</td>
+</tr>
+<tr>
+<td>MAPLES · I29</td>
+<td style="text-align:right">+3.47 ［−0.99，9.61］</td>
+<td style="text-align:right">+8.60 ［2.91，15.70］</td>
+<td style="text-align:right">+1.20 ［−5.32，6.70］</td>
+<td style="text-align:right">−0.97 ［−4.07，1.55］</td>
+</tr>
+<tr>
+<td>MAPLES · M28</td>
+<td style="text-align:right">+4.07 ［−0.19，10.08］</td>
+<td style="text-align:right">+7.64 ［3.10，12.98］</td>
+<td style="text-align:right">+5.16 ［−3.31，13.99］</td>
+<td style="text-align:right">+2.77 ［−0.33，6.74］</td>
+</tr>
+<tr>
+<td>MAPLES · avg3</td>
+<td style="text-align:right">+4.55 ［1.10，8.84］</td>
+<td style="text-align:right">+8.13 ［3.78，13.21］</td>
+<td style="text-align:right">+1.41 ［−5.06，6.65］</td>
+<td style="text-align:right">+0.98 ［−1.82，3.90］</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>IDRiD 上三份新增模型都复现了这条作用。</strong> 在 72 张图的 659 个定向点上，按图平均三份新增权重后，保留高倍自己的局部绿色响应，只换剩余表征，恢复 +7.45 ［4.74，10.89］ 点。反向在低倍损失 +9.18 ［6.95，11.51］ 点。只换指定的绿色响应，高倍则为 −4.39 ［−6.01，−2.87］ 点。</p>
+<p>把改动强度也匹配起来，位置对齐相对未干预状态恢复 +6.81 ［4.28，10.16］ 点，反向削弱 +6.90 ［4.97，8.94］ 点。52 张图的恢复优于错位组，16 张相同，4 张较差。反向有 34 张削弱更多，27 张相同，11 张较少。<strong>对齐减错位</strong>包含错位本身造成的损失，不能把两种比较的数字混用。</p>
+<p>MAPLES 的方向有区别。交换剩余表征也能恢复命中，但对齐减错位只有 +1.41 ［−5.06，6.65］ 和 +0.98 ［−1.82，3.90］ 点。第一项在 I28 反向，第二项在 I29 反向。现有照片支持“改变这条表征能影响输出”，还不支持把位置对齐的作用推广到 MAPLES。</p>
+<details>
+<summary>核对等强度对齐干预的绝对效果和均值项</summary>
+<div class="matrix" tabindex="0"><table>
+<thead>
+<tr>
+<th>来源 · 权重</th>
+<th style="text-align:right">对齐 · 恢复</th>
+<th style="text-align:right">对齐 · 削弱</th>
+<th style="text-align:right">恢复 · 均值</th>
+<th style="text-align:right">削弱 · 均值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDRiD · I28</td>
+<td style="text-align:right">+7.56 ［4.41，11.36］</td>
+<td style="text-align:right">+8.61 ［5.34，12.44］</td>
+<td style="text-align:right">−0.12</td>
+<td style="text-align:right">+0.20</td>
+</tr>
+<tr>
+<td>IDRiD · I29</td>
+<td style="text-align:right">+7.92 ［5.00，11.51］</td>
+<td style="text-align:right">+5.76 ［3.35，8.28］</td>
+<td style="text-align:right">0.00</td>
+<td style="text-align:right">+0.39</td>
+</tr>
+<tr>
+<td>IDRiD · M28</td>
+<td style="text-align:right">+4.96 ［1.79，8.70］</td>
+<td style="text-align:right">+6.35 ［4.07，8.82］</td>
+<td style="text-align:right">+0.12</td>
+<td style="text-align:right">+0.58</td>
+</tr>
+<tr>
+<td>IDRiD · avg3</td>
+<td style="text-align:right">+6.81 ［4.28，10.16］</td>
+<td style="text-align:right">+6.90 ［4.97，8.94］</td>
+<td style="text-align:right">0.00</td>
+<td style="text-align:right">+0.39</td>
+</tr>
+<tr>
+<td>MAPLES · I28</td>
+<td style="text-align:right">+3.60 ［−0.27，8.26］</td>
+<td style="text-align:right">+5.52 ［0.50，11.94］</td>
+<td style="text-align:right">0.00</td>
+<td style="text-align:right">0.00</td>
+</tr>
+<tr>
+<td>MAPLES · I29</td>
+<td style="text-align:right">+3.47 ［−0.99，9.61］</td>
+<td style="text-align:right">+3.88 ［0.78，7.75］</td>
+<td style="text-align:right">0.00</td>
+<td style="text-align:right">0.00</td>
+</tr>
+<tr>
+<td>MAPLES · M28</td>
+<td style="text-align:right">+4.07 ［−0.19，10.08］</td>
+<td style="text-align:right">+7.93 ［3.49，13.18］</td>
+<td style="text-align:right">+0.85</td>
+<td style="text-align:right">+0.97</td>
+</tr>
+<tr>
+<td>MAPLES · avg3</td>
+<td style="text-align:right">+3.71 ［0.99，6.77］</td>
+<td style="text-align:right">+5.78 ［2.69，9.26］</td>
+<td style="text-align:right">+0.28</td>
+<td style="text-align:right">+0.32</td>
+</tr>
+</tbody>
+</table></div>
+<p>错位组可能有额外损伤，要求对齐组相对未改动状态也真正恢复或削弱。仅从对照相减无法得出这一点。</p>
+</details>
+<h3>换一种计分方式</h3>
+<p>在新增权重上改为仅看定向点中心，IDRiD 对齐减错位的恢复和削弱仍为 +7.68 ［5.00，10.62］、+3.18 ［1.56，4.84］ 点。保持这 72 张照片，扩展到其全部近区细点时，两值为 +8.01 ［5.32，11.17］、+3.15 ［1.46，4.97］ 点。MAPLES 仅看中心时，恢复差为 +7.57 ［2.36，13.98］，反向削弱差为 +3.63 ［−0.54，8.62］，两方向的支持程度仍有差别。</p>
+<h2 id="s3">结论的限度</h2>
+<p>接口干预表明，位置相关的 E3 激活变化能够改变这些点能否越过高分背景。实验没有把它定位到某一种血管形态、某个特征通道或某个唯一的上游运算。部分交换会引入网络自然运行中少见的组合，所以同时列出反向干预、非负限制及错位对照。</p>
+<p>绿色擦除用到标注位置，跨倍率交换也必须先计算两个倍率。这些操作用于分析机制，不能当作一套无需真值即可运行的选倍率方案。</p>
+<footer>PR #26　·　2026-12-19　·　仅汇总统计　·　探索性模型研究</footer></main></body></html>
