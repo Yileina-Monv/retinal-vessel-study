@@ -52,7 +52,8 @@ def effects(row):
             ret['extra'+tail]=ret['h'+tail]-ret['z'+tail]
     return ret
 def verify_endpoints(tag,uid,rec,ts,names,pick):
-    prefix=CK/'kernel20'/tag/uid
+    ref='early_ref21' if (CK/'early_ref21'/tag).is_dir() else 'kernel20'
+    prefix=CK/ref/tag/uid
     old={k['arm']:k for k in json.loads(prefix.with_suffix('.json').read_text())['rows']}
     with np.load(prefix.with_suffix('.npz'),allow_pickle=False) as f:
         np.testing.assert_array_equal(f['pick'],pick)

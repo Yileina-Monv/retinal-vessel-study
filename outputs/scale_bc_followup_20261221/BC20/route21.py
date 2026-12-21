@@ -97,7 +97,8 @@ def run(tag,smoke=False):
     stage='route21'
     data=execute(tag,stage,build,46,store_points=True,smoke=smoke)
     weights20.cache_clear()
-    hist=getdata('kernel20',tag)
+    ref='early_ref21' if (RAW/f'early_ref21_{tag}.csv').is_file() else 'kernel20'
+    hist=getdata(ref,tag)
     # All three replicated endpoints must equal the older kernel intervention.
     for new,previous in [('orig','orig'),('change_7','change_early'),('sham_7','sham_early')]:
         for arm in 'zh':
