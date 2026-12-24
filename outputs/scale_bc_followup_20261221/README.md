@@ -1,5 +1,7 @@
 # 从 PR #26 到跨设备续跑
 
+> 2026 年 12 月 24 日更新。下文保留 12 月 21 日同步时的进度。共同网格与 E3 传递检验已完成，后续换机和新增的 3× 对照见[本轮结果](../scale_mechanism_20261224/README.md)与[运行记录](../scale_mechanism_20261224/方法与证据.md)。
+
 从 [#26](https://github.com/Yileina-Monv/retinal-vessel-study/pull/26) 周五复核的提交开始，集中记录输入恢复、两轮 L4 追试和过度放大的后续检验。只运行冻结权重的前向与诊断干预。原始分数及检查点由授权研究者在自己的私有云盘同步。
 
 [换机与断点说明](Colab续跑.md) · [Colab L4 笔记本](Colab_L4.ipynb)
